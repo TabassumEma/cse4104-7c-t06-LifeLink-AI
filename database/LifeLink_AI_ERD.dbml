@@ -1,0 +1,147 @@
+// LifeLink AI – ER Diagram (CSE4104-7C-T06)
+// Paste into https://dbdiagram.io to view / edit. Matches CSE4104-7C-T06_ERDiagram.pdf (Week 04, 11 tables)
+
+Table users {
+  user_id int [pk, increment]
+  full_name varchar(100) [not null]
+  email varchar(120) [unique, not null]
+  phone varchar(15) [unique, not null]
+  password_hash varchar(255) [not null]
+  role enum('donor','requester','admin') [not null]
+  gender enum('male','female')
+  date_of_birth date
+  district varchar(50)
+  account_status enum('pending','active','blocked') [default: 'pending']
+  is_verified boolean [default: false]
+  email_notifications boolean [default: true]
+  last_login_at datetime
+  created_at datetime [default: `now()`]
+}
+
+Table password_resets {
+  reset_id int [pk, increment]
+  user_id int [not null, ref: > users.user_id]
+  token_hash varchar(255) [unique, not null]
+  expires_at datetime [not null]
+  used_at datetime
+  created_at datetime [default: `now()`]
+}
+
+Table donor_profiles {
+  donor_id int [pk, increment]
+  user_id int [unique, not null, ref: - users.user_id]
+  blood_group enum('A+','A-','B+','B-','O+','O-','AB+','AB-') [not null]
+  latitude decimal(9,6)
+  longitude decimal(9,6)
+  area varchar(100)
+  is_available boolean [default: true]
+  last_donation_date date
+  next_eligible_date date
+  total_donations int [default: 0]
+  response_rate decimal(5,2) [default: 0]
+  updated_at datetime
+  indexes { blood_group
+            (is_available, next_eligible_date) }
+}
+
+Table hospitals {
+  hospital_id int [pk, increment]
+  name varchar(150) [not null]
+  address varchar(255)
+  district varchar(50)
+  latitude decimal(9,6)
+  longitude decimal(9,6)
+  phone varchar(15)
+  status enum('pending','approved') [default: 'approved']
+  added_by int [null, ref: > users.user_id]
+}
+
+Table blood_requests {
+  request_id int [pk, increment]
+  requester_id int [not null, ref: > users.user_id]
+  hospital_id int [not null, ref: > hospitals.hospital_id]
+  patient_name varchar(100) [not null]
+  blood_group enum('A+','A-','B+','B-','O+','O-','AB+','AB-') [not null]
+  units_needed tinyint [not null]
+  units_committed tinyint [default: 0]
+  urgency enum('normal','urgent','critical') [not null]
+  needed_by datetime [not null]
+  contact_phone varchar(15) [not null]
+  notes text
+  raw_text text
+  ai_parsed boolean [default: false]
+  status enum('open','in_progress','fulfilled','closed','cancelled','removed') [default: 'open']
+  created_at datetime [default: `now()`]
+  closed_at datetime
+  indexes { (status, blood_group) }
+}
+
+Table donor_matches {
+  match_id int [pk, increment]
+  request_id int [not null, ref: > blood_requests.request_id]
+  donor_id int [not null, ref: > donor_profiles.donor_id]
+  distance_km decimal(6,2)
+  ai_rank smallint
+  ai_score decimal(5,2)
+  ai_reason varchar(255)
+  match_method enum('ai','fallback')
+  notified_at datetime
+  created_at datetime [default: `now()`]
+  indexes { (request_id, donor_id) [unique] }
+}
+
+Table request_responses {
+  response_id int [pk, increment]
+  request_id int [not null, ref: > blood_requests.request_id]
+  donor_id int [not null, ref: > donor_profiles.donor_id]
+  status enum('going','cancelled','donated','no_show') [not null]
+  phone_shared boolean [default: false]
+  responded_at datetime [default: `now()`]
+  cancelled_at datetime
+  cancel_reason varchar(255)
+  indexes { (request_id, donor_id) [unique] }
+}
+
+Table donations {
+  donation_id int [pk, increment]
+  donor_id int [not null, ref: > donor_profiles.donor_id]
+  request_id int [null, ref: > blood_requests.request_id]
+  hospital_id int [null, ref: > hospitals.hospital_id]
+  donation_date date [not null]
+  units tinyint [default: 1]
+  confirmed_via enum('requester','admin')
+  created_at datetime [default: `now()`]
+}
+
+Table notifications {
+  notification_id int [pk, increment]
+  user_id int [not null, ref: > users.user_id]
+  request_id int [null, ref: > blood_requests.request_id]
+  type enum('new_match','request_update','no_longer_needed','cooldown_reminder','account')
+  title varchar(120)
+  message text
+  channel enum('in_app','email')
+  is_read boolean [default: false]
+  sent_at datetime [default: `now()`]
+}
+
+Table admin_actions {
+  action_id int [pk, increment]
+  admin_id int [not null, ref: > users.user_id]
+  action_type enum('verify','block','unblock','remove_request','create_admin')
+  target_type enum('user','request')
+  target_id int
+  reason varchar(255)
+  created_at datetime [default: `now()`]
+}
+
+Table ai_logs {
+  log_id int [pk, increment]
+  request_id int [null, ref: > blood_requests.request_id]
+  user_id int [not null, ref: > users.user_id]
+  task enum('rank_donors','parse_request')
+  status enum('success','failed','fallback')
+  latency_ms int
+  error_message varchar(255)
+  created_at datetime [default: `now()`]
+}

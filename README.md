@@ -3,6 +3,8 @@
 CSE 4104 - Software Development III
 Northern University of Business and Technology, Khulna
 
+**Current stage:** Week 04 – System Design completed
+
 ## Project Title
 
 **LifeLink AI - AI-Powered Blood Donation Management System**
@@ -33,7 +35,6 @@ LifeLink AI is a web app that connects blood donors with patients in Bangladesh.
 - Track the donation cooldown automatically and remind donors when they can donate again
 - Close a request automatically when enough donors have accepted
 - Give admins tools to verify users, remove fake requests and monitor the system
-- Deploy a secure and responsive system online
 
 ## Features
 
@@ -56,55 +57,65 @@ LifeLink AI is a web app that connects blood donors with patients in Bangladesh.
 - **AI:** Google Gemini API
 - **Authentication:** JWT, bcrypt
 - **Deployment:** Vercel, Render / Railway
-- **Tools:** GitHub, Figma, Draw.io, dbdiagram.io, Postman
+- **Tools:** GitHub, draw.io, dbdiagram.io, Figma, Postman
+
+## System Design (Week 04)
+
+- **Architecture:** 3-tier – React frontend → Express REST API (`/api/v1`) → MySQL, with Google Gemini API as the AI service
+- **Database:** 11 tables – users, password_resets, donor_profiles, hospitals, blood_requests, donor_matches, request_responses, donations, notifications, admin_actions, ai_logs
+- **API:** 44 planned endpoints (auth, users, donors, hospitals, requests, responses, donations, notifications, AI, admin, public)
+- **AI:** donor ranking with reasons + free-text request parsing, with validation and a non-AI fallback
 
 ## Repository Structure
 
 ```
 cse4104-7c-t06-LifeLink-AI/
-├── frontend/           # React app
-├── backend/            # Express API
-├── documentation/      # proposal, SRS, diagrams
-│   ├── CSE4104-7C-T06_Week01.pdf
-│   ├── CSE4104-7C-T06_TeamInfo.pdf
-│   ├── CSE4104-7C-T06_Proposal.pdf
-│   ├── CSE4104-7C-T06_SRS.pdf
-│   └── diagrams/
-│       ├── CSE4104-7C-T06_UseCaseDiagram.pdf
-│       ├── CSE4104-7C-T06_ERDiagram.pdf
-│       ├── CSE4104-7C-T06_ArchitectureDiagram.pdf
-│       └── *.drawio      # editable draw.io files
-├── screenshots/
-├── presentation/
-├── testing/
+├── frontend/            # React app
+│   └── src/             # pages, components, context, services
+├── backend/             # Express API
+│   ├── src/             # routes, controllers, services, models, middleware, jobs, config
+│   └── .env.example
+├── database/            # schema.sql, ERD (DBML)
+├── documentation/       # proposal, SRS, system design
+├── diagrams/            # architecture, ER, use case, activity, AI workflow (PDF)
+│   └── drawio/          # editable draw.io files
 └── README.md
 ```
 
 ## Documentation
 
 - [Week 01 - Team Formation & Idea Selection](documentation/CSE4104-7C-T06_Week01.pdf)
-- [Week 02 - Team Information Sheet](documentation/CSE4104-7C-T06_TeamInfo.pdf)
 - [Week 02 - Project Proposal](documentation/CSE4104-7C-T06_Proposal.pdf)
 - [Week 03 - SRS Document](documentation/CSE4104-7C-T06_SRS.pdf)
-- [Use Case Diagram](documentation/diagrams/CSE4104-7C-T06_UseCaseDiagram.pdf)
-- [ER Diagram](documentation/diagrams/CSE4104-7C-T06_ERDiagram.pdf)
-- [Architecture Diagram](documentation/diagrams/CSE4104-7C-T06_ArchitectureDiagram.pdf)
+- [Week 04 - System Design Document](documentation/CSE4104-7C-T06_SystemDesign.pdf)
+
+## Diagrams
+
+- [System Architecture Diagram](diagrams/CSE4104-7C-T06_ArchitectureDiagram.pdf)
+- [ER Diagram](diagrams/CSE4104-7C-T06_ERDiagram.pdf)
+- [Use Case Diagram (Updated)](diagrams/CSE4104-7C-T06_UseCaseDiagram.pdf)
+- [Activity Diagrams](diagrams/CSE4104-7C-T06_ActivityDiagram.pdf)
+- [AI Integration Workflow](diagrams/CSE4104-7C-T06_AIWorkflow.pdf)
 
 ## Installation
 
 ```bash
 git clone https://github.com/TabassumEma/cse4104-7c-t06-LifeLink-AI.git
 
+# database
+mysql -u root -p < database/schema.sql
+
+# backend
 cd backend
+cp .env.example .env
 npm install
 npm run dev
 
+# frontend
 cd frontend
 npm install
 npm run dev
 ```
-
-Add a `.env` file in the backend folder with the database URL, JWT secret and Gemini API key.
 
 ## Deployment Link
 
