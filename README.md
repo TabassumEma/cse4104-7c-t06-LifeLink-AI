@@ -3,7 +3,7 @@
 CSE 4104 - Software Development III
 Northern University of Business and Technology, Khulna
 
-**Current stage:** Week 04 – System Design completed
+**Current stage:** Week 05 – UI/UX Design & Development Planning completed · Next: Week 06 Backend Development
 
 ## Project Title
 
@@ -22,9 +22,9 @@ LifeLink AI is a web app that connects blood donors with patients in Bangladesh.
 | Name | Student ID | Role |
 |---|---|---|
 | Tabassum Naima Ema | 11230321430 | Team Leader, AI Integration |
-| Marzia Hasan Ritu | 11230321574 | Frontend |
+| Marzia Hasan Ritu | 11230321574 | Frontend, UI/UX Design |
 | Lamia Sultana | 11230321401 | Backend, Database |
-| Farha Afroz Oboni | 11230321427 | Frontend |
+| Farha Afroz Oboni | 11230321427 | Frontend, Testing |
 
 ## Objectives
 
@@ -49,16 +49,6 @@ LifeLink AI is a web app that connects blood donors with patients in Bangladesh.
 - Donor dashboard and admin dashboard with blood group statistics
 - Admin can verify or block users and remove fake requests
 
-## Technology Stack
-
-- **Frontend:** React.js, Tailwind CSS
-- **Backend:** Node.js, Express.js
-- **Database:** MySQL
-- **AI:** Google Gemini API
-- **Authentication:** JWT, bcrypt
-- **Deployment:** Vercel, Render / Railway
-- **Tools:** GitHub, draw.io, dbdiagram.io, Figma, Postman
-
 ## System Design (Week 04)
 
 - **Architecture:** 3-tier – React frontend → Express REST API (`/api/v1`) → MySQL, with Google Gemini API as the AI service
@@ -66,61 +56,124 @@ LifeLink AI is a web app that connects blood donors with patients in Bangladesh.
 - **API:** 44 planned endpoints (auth, users, donors, hospitals, requests, responses, donations, notifications, AI, admin, public)
 - **AI:** donor ranking with reasons + free-text request parsing, with validation and a non-AI fallback
 
+## UI/UX Design (Week 05)
+
+14 high-fidelity screens + design system – see [`design/`](design/) and the [UI Design document](documentation/CSE4104-7C-T06_UIDesign.pdf).
+
+| | |
+|---|---|
+| ![Landing](design/ui-screens/01_landing.png) | ![AI Request Assistant](design/ui-screens/06_new_request_ai.png) |
+| Landing page | New request with AI Request Assistant |
+| ![AI ranked donors](design/ui-screens/07_ranked_donors_ai.png) | ![Admin dashboard](design/ui-screens/11_admin_dashboard.png) |
+| AI-ranked donor list | Admin dashboard |
+
+User flow: Landing → Registration / Login → Role dashboard → Feature → AI interaction → Results ([diagram](design/user-flow/CSE4104-7C-T06_UserFlow.pdf)).
+
+## Technology Stack
+
+| Layer | Technology |
+|---|---|
+| Frontend | React 19, Vite 8, Tailwind CSS 4, React Router 7, Axios, Recharts, lucide-react |
+| Backend | Node.js 24 LTS, Express 5, JWT, bcrypt, express-validator, helmet, node-cron, Nodemailer |
+| Database | MySQL 8 (mysql2) |
+| AI | Google Gemini API (@google/genai) |
+| Testing | Jest, Supertest, Postman |
+| Deployment | Vercel (frontend), Render (backend), Railway (MySQL) |
+| Tools | GitHub, Figma, draw.io, dbdiagram.io, VS Code |
+
 ## Repository Structure
 
 ```
 cse4104-7c-t06-LifeLink-AI/
-├── frontend/            # React app
-│   └── src/             # pages, components, context, services
-├── backend/             # Express API
+├── frontend/            # React + Vite + Tailwind app
+│   ├── src/             # pages, components, context, services
+│   └── .env.example
+├── backend/             # Node.js + Express REST API (/api/v1)
 │   ├── src/             # routes, controllers, services, models, middleware, jobs, config
 │   └── .env.example
-├── database/            # schema.sql, ERD (DBML)
-├── documentation/       # proposal, SRS, system design
-├── diagrams/            # architecture, ER, use case, activity, AI workflow (PDF)
+├── database/            # schema.sql (11 tables), ERD (DBML)
+├── documentation/       # weekly PDFs, team info, development plan
+│   └── diagrams/        # architecture, ER, use case, activity, AI workflow (+ draw.io files)
+├── diagrams/            # same diagrams (Week 04 location, kept for existing links)
 │   └── drawio/          # editable draw.io files
+├── design/              # UI screens, design system, user flow
+├── LICENSE
 └── README.md
 ```
+
+## Project Setup
+
+**Requirements:** Node.js 24 LTS (or newer), npm, MySQL 8, Git
+
+```bash
+# 1. Clone
+git clone https://github.com/TabassumEma/cse4104-7c-t06-LifeLink-AI.git
+cd cse4104-7c-t06-LifeLink-AI
+
+# 2. Database
+mysql -u root -p < database/schema.sql
+
+# 3. Backend
+cd backend
+cp .env.example .env        # add DB password, JWT_SECRET, GEMINI_API_KEY, SMTP details
+npm install
+npm run dev                 # check: http://localhost:5000/api/v1/health
+
+# 4. Frontend (new terminal)
+cd frontend
+cp .env.example .env
+npm install
+npm run dev                 # open: http://localhost:5173
+```
+
+Never commit `.env` files – they are listed in `.gitignore`.
+
+## Development Plan
+
+| Week | Phase | Responsible |
+|---|---|---|
+| W05 | UI/UX design (Marzia: 6 screens, Oboni: 8 screens), user flow, development plan, tech setup | All |
+| W06 | Backend: database, auth, core APIs, rule-based matching | Lamia (lead), Ema |
+| W07 | Frontend: all screens connected to APIs, responsive | Marzia, Oboni |
+| W08 | AI integration: Gemini ranking + free-text parsing, fallback | Ema (lead), Marzia |
+| W09 | Feature completion: I'm Going, cooldown, notifications, admin panel | Lamia, Oboni, Ema |
+| W10 | Testing & debugging | Oboni (lead), All |
+| W11 | Deployment (Vercel, Render, Railway) | Lamia (lead), Ema |
+| W12 | Documentation | Ema (lead), All |
+| W13 | Presentation preparation | All |
+| W14 | Final presentation & viva | All |
+
+Full plan with weekly tasks per member: [documentation/DEVELOPMENT_PLAN.md](documentation/DEVELOPMENT_PLAN.md)
 
 ## Documentation
 
 - [Week 01 - Team Formation & Idea Selection](documentation/CSE4104-7C-T06_Week01.pdf)
+- [Week 02 - Team Information Sheet](documentation/CSE4104-7C-T06_TeamInfo.pdf)
 - [Week 02 - Project Proposal](documentation/CSE4104-7C-T06_Proposal.pdf)
 - [Week 03 - SRS Document](documentation/CSE4104-7C-T06_SRS.pdf)
 - [Week 04 - System Design Document](documentation/CSE4104-7C-T06_SystemDesign.pdf)
+- [Week 05 - UI/UX Design Document](documentation/CSE4104-7C-T06_UIDesign.pdf)
+- [Week 05 - Development Plan](documentation/CSE4104-7C-T06_DevelopmentPlan.pdf)
 
 ## Diagrams
 
-- [System Architecture Diagram](diagrams/CSE4104-7C-T06_ArchitectureDiagram.pdf)
-- [ER Diagram](diagrams/CSE4104-7C-T06_ERDiagram.pdf)
-- [Use Case Diagram (Updated)](diagrams/CSE4104-7C-T06_UseCaseDiagram.pdf)
-- [Activity Diagrams](diagrams/CSE4104-7C-T06_ActivityDiagram.pdf)
-- [AI Integration Workflow](diagrams/CSE4104-7C-T06_AIWorkflow.pdf)
+- [System Architecture Diagram](documentation/diagrams/CSE4104-7C-T06_ArchitectureDiagram.pdf)
+- [ER Diagram](documentation/diagrams/CSE4104-7C-T06_ERDiagram.pdf)
+- [Use Case Diagram (Updated)](documentation/diagrams/CSE4104-7C-T06_UseCaseDiagram.pdf)
+- [Activity Diagrams](documentation/diagrams/CSE4104-7C-T06_ActivityDiagram.pdf)
+- [AI Integration Workflow](documentation/diagrams/CSE4104-7C-T06_AIWorkflow.pdf)
+- [User Flow](design/user-flow/CSE4104-7C-T06_UserFlow.pdf)
 
-## Installation
-
-```bash
-git clone https://github.com/TabassumEma/cse4104-7c-t06-LifeLink-AI.git
-
-# database
-mysql -u root -p < database/schema.sql
-
-# backend
-cd backend
-cp .env.example .env
-npm install
-npm run dev
-
-# frontend
-cd frontend
-npm install
-npm run dev
-```
+Editable draw.io sources: [documentation/diagrams/drawio/](documentation/diagrams/drawio/)
 
 ## Deployment Link
 
-Not deployed yet.
+Not deployed yet (planned for Week 11).
 
 ## Screenshots
 
-Will be added later.
+UI design screens are in [design/ui-screens/](design/ui-screens/). Screenshots of the running app will be added after Week 07.
+
+## License
+
+[MIT](LICENSE)

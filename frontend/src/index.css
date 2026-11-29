@@ -1,0 +1,13 @@
+@import "tailwindcss";
+
+/* LifeLink AI design system (see design/ui-screens/00_design_system.png) */
+@theme {
+  --color-brand: #b91c1c;
+  --color-brand-dark: #991b1b;
+  --color-ink: #0f172a;
+  --color-ai: #6d28d9;
+  --color-success: #15803d;
+  --color-warning: #b45309;
+  --color-info: #1d4ed8;
+  --font-sans: "Inter", system-ui, sans-serif;
+}

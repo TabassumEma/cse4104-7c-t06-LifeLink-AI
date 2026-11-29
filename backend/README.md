@@ -9,3 +9,5 @@
 - `src/config/` – database and environment config
 
 Copy `.env.example` to `.env` and fill in the values. Never commit `.env`.
+
+Run: `npm install` then `npm run dev` → health check at http://localhost:5000/api/v1/health
