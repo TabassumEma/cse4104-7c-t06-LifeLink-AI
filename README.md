@@ -64,7 +64,7 @@ LifeLink AI is a web app that connects blood donors with patients in Bangladesh.
 - **Core APIs:** profile, donors, hospitals, blood requests, rule-based donor matching, "I'm Going" with auto-close / reopen, notifications, admin
 - **Error handling:** express-validator on every input, one JSON error format, database errors mapped to 400/409, rate limiting
 - **Testing:** Postman collection – 54 requests, 163 assertions, all passing ([`postman/`](postman/))
-- **Report:** [Backend Progress Report](documentation/CSE4104-7C-T06_BackendProgress.pdf) · screenshots in [`documentation/screenshots/week06/`](documentation/screenshots/week06/)
+- **Report:** [Backend Progress Report](documentation/CSE4104-7C-T06_BackendProgress.pdf) · [Database Design](documentation/CSE4104-7C-T06_DatabaseDesign.pdf) · screenshots in [`documentation/screenshots/week06/`](documentation/screenshots/week06/)
 
 | | |
 |---|---|
@@ -175,6 +175,7 @@ Full plan with weekly tasks per member: [documentation/DEVELOPMENT_PLAN.md](docu
 - [Week 05 - UI/UX Design Document](documentation/CSE4104-7C-T06_UIDesign.pdf)
 - [Week 05 - Development Plan](documentation/CSE4104-7C-T06_DevelopmentPlan.pdf)
 - [Week 06 - Backend Progress Report](documentation/CSE4104-7C-T06_BackendProgress.pdf)
+- [Week 06 - Database Design Document](documentation/CSE4104-7C-T06_DatabaseDesign.pdf)
 
 ## Diagrams
 

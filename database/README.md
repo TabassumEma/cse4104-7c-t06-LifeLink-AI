@@ -5,6 +5,7 @@ Database design and table creation: **Lamia Sultana** (Week 06)
 - `schema.sql` – creates the 11 tables, 16 enum types, primary keys, foreign keys, CHECK
   validations, indexes, `updated_at` triggers and row level security (matches the Week 04 ER diagram)
 - `seed.sql` – hospitals in Khulna division
+- [`CSE4104-7C-T06_DatabaseDesign.pdf`](../documentation/CSE4104-7C-T06_DatabaseDesign.pdf) – ER diagram, relationships, full data dictionary
 - `LifeLink_AI_ERD.dbml` – ER diagram source for https://dbdiagram.io
 
 ## Create the database
