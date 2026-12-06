@@ -945,7 +945,7 @@
               "query": [
                 {
                   "key": "blood_group",
-                  "value": "O+"
+                  "value": "O%2B"
                 }
               ]
             },
@@ -992,7 +992,7 @@
               "query": [
                 {
                   "key": "blood_group",
-                  "value": "O+"
+                  "value": "O%2B"
                 },
                 {
                   "key": "eligible_only",
@@ -1387,7 +1387,7 @@
               "query": [
                 {
                   "key": "blood_group",
-                  "value": "A+"
+                  "value": "A%2B"
                 }
               ]
             },

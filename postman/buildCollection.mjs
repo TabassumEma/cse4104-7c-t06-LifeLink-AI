@@ -176,7 +176,7 @@ for (const [folder, name, method, urlPath, auth, body, status, tests] of steps) 
         raw: `{{base_url}}${urlPath}`,
         host: ["{{base_url}}"],
         path: p.split("/").filter(Boolean),
-        ...(qs ? { query: qs.split("&").map((kv) => { const [key, value] = kv.split("="); return { key, value: decodeURIComponent(value) }; }) } : {}),
+        ...(qs ? { query: qs.split("&").map((kv) => { const [key, value] = kv.split("="); return { key, value }; }) } : {}),
       },
       ...(auth ? { auth: { type: "bearer", bearer: [{ key: "token", value: `{{${auth}}}`, type: "string" }] } } : { auth: { type: "noauth" } }),
       ...(body ? { body: { mode: "raw", raw: JSON.stringify(body, null, 2).replace(/"\{\{hospital_id\}\}"/, "{{hospital_id}}"), options: { raw: { language: "json" } } } } : {}),
