@@ -66,10 +66,16 @@ LifeLink AI is a web app that connects blood donors with patients in Bangladesh.
 - **Testing:** Postman collection – 54 requests, 163 assertions, all passing ([`postman/`](postman/))
 - **Report:** [Backend Progress Report](documentation/CSE4104-7C-T06_BackendProgress.pdf) · [Database Design](documentation/CSE4104-7C-T06_DatabaseDesign.pdf) · screenshots in [`documentation/screenshots/week06/`](documentation/screenshots/week06/)
 
+Supabase dashboard screenshots:
+
 | | |
 |---|---|
-| ![Database tables](documentation/screenshots/week06/02_database_tables.png) | ![API tests](documentation/screenshots/week06/10_newman_cli_results.png) |
-| Database tables in Supabase | Postman / Newman API test run |
+| ![Schema Visualizer 1](documentation/screenshots/week06/13_supabase_schema_visualizer_1.png) | ![Schema Visualizer 2](documentation/screenshots/week06/14_supabase_schema_visualizer_2.png) |
+| Schema Visualizer – donor_matches, donor_profiles, password_resets, request_responses, blood_requests | Schema Visualizer – blood_requests, hospitals, request_responses, donations, users |
+| ![Schema Visualizer 3](documentation/screenshots/week06/15_supabase_schema_visualizer_3.png) | ![Table Editor users](documentation/screenshots/week06/16_supabase_table_editor_users.png) |
+| Schema Visualizer – notifications, ai_logs, admin_actions, users | Table Editor – all 11 tables and the users table |
+| ![Table Editor hospitals](documentation/screenshots/week06/17_supabase_table_editor_hospitals.png) | |
+| Table Editor – hospitals table with seed data | |
 
 ## UI/UX Design (Week 05)
 
