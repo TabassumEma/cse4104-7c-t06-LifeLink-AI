@@ -2,13 +2,17 @@
   "name": "lifelink-ai-backend",
   "version": "0.1.0",
   "private": true,
-  "description": "LifeLink AI – REST API (Node.js + Express)",
+  "description": "LifeLink AI – REST API (Node.js + Express + PostgreSQL/Supabase)",
   "type": "module",
   "main": "src/server.js",
   "scripts": {
     "dev": "nodemon src/server.js",
     "start": "node src/server.js",
-    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js"
+    "db:setup": "node scripts/setupDb.js",
+    "db:seed": "node scripts/seed.js",
+    "test:api": "newman run ../postman/CSE4104-7C-T06_APICollection.json --reporters cli,htmlextra --reporter-htmlextra-export ../postman/test-report.html --reporter-htmlextra-title \"LifeLink AI API Test Report\"",
+    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
+    "postman:build": "node ../postman/buildCollection.mjs"
   },
   "dependencies": {
     "@google/genai": "^3.6.1",
@@ -20,12 +24,14 @@
     "express-validator": "^7.3.2",
     "helmet": "^8.3.0",
     "jsonwebtoken": "^9.0.3",
-    "mysql2": "^3.24.6",
     "node-cron": "^4.6.0",
-    "nodemailer": "^10.6.1"
+    "nodemailer": "^10.6.1",
+    "pg": "^8.23.1"
   },
   "devDependencies": {
     "jest": "^30.5.2",
+    "newman": "^6.2.3",
+    "newman-reporter-htmlextra": "^1.23.1",
     "nodemon": "^3.1.14",
     "supertest": "^7.3.2"
   }

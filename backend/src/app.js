@@ -1,18 +1,22 @@
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
+import env from "./config/env.js";
+import routes from "./routes/index.js";
+import { apiLimiter } from "./middleware/rateLimiter.js";
+import { errorHandler, notFound } from "./middleware/errorHandler.js";
 
 const app = express();
+
+app.disable("x-powered-by");
 app.use(helmet());
-app.use(cors({ origin: process.env.CLIENT_URL || "http://localhost:5173" }));
-app.use(express.json());
+app.use(cors({ origin: env.clientUrl, credentials: true }));
+app.use(express.json({ limit: "100kb" }));
 
-// Health check – used to confirm the setup works
-app.get("/api/v1/health", (req, res) => {
-  res.json({ success: true, data: { service: "LifeLink AI API", status: "ok" } });
-});
+app.get("/", (req, res) => res.json({ success: true, data: { service: "LifeLink AI API", docs: "/api/v1/health" } }));
+app.use("/api/v1", apiLimiter, routes);
 
-// Routes are added in Week 06: auth, users, donors, hospitals, requests,
-// responses, donations, notifications, ai, admin, public
+app.use(notFound);
+app.use(errorHandler);
 
 export default app;
