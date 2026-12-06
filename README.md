@@ -3,7 +3,7 @@
 CSE 4104 - Software Development III
 Northern University of Business and Technology, Khulna
 
-**Current stage:** Week 05 – UI/UX Design & Development Planning completed · Next: Week 06 Backend Development
+**Current stage:** Week 06 – Backend Development & Database Implementation completed · Next: Week 07 Frontend Development
 
 ## Project Title
 
@@ -51,10 +51,25 @@ LifeLink AI is a web app that connects blood donors with patients in Bangladesh.
 
 ## System Design (Week 04)
 
-- **Architecture:** 3-tier – React frontend → Express REST API (`/api/v1`) → MySQL, with Google Gemini API as the AI service
+- **Architecture:** 3-tier – React frontend → Express REST API (`/api/v1`) → PostgreSQL (Supabase), with Google Gemini API as the AI service
 - **Database:** 11 tables – users, password_resets, donor_profiles, hospitals, blood_requests, donor_matches, request_responses, donations, notifications, admin_actions, ai_logs
 - **API:** 44 planned endpoints (auth, users, donors, hospitals, requests, responses, donations, notifications, AI, admin, public)
 - **AI:** donor ranking with reasons + free-text request parsing, with validation and a non-AI fallback
+
+## Backend & Database (Week 06)
+
+- **Database:** PostgreSQL hosted on **Supabase** – 11 tables with primary keys, 17 foreign keys, CHECK validations, enum types, indexes and row level security ([`database/schema.sql`](database/schema.sql))
+- **Backend:** Node.js + Express 5 REST API, 40 endpoints under `/api/v1` ([endpoint list](backend/README.md#endpoints-40))
+- **Authentication:** registration, login, logout, password reset – bcrypt (cost 12) + JWT, role-based access (donor / requester / admin)
+- **Core APIs:** profile, donors, hospitals, blood requests, rule-based donor matching, "I'm Going" with auto-close / reopen, notifications, admin
+- **Error handling:** express-validator on every input, one JSON error format, database errors mapped to 400/409, rate limiting
+- **Testing:** Postman collection – 54 requests, 163 assertions, all passing ([`postman/`](postman/))
+- **Report:** [Backend Progress Report](documentation/CSE4104-7C-T06_BackendProgress.pdf) · screenshots in [`documentation/screenshots/week06/`](documentation/screenshots/week06/)
+
+| | |
+|---|---|
+| ![Database tables](documentation/screenshots/week06/02_database_tables.png) | ![API tests](documentation/screenshots/week06/10_newman_cli_results.png) |
+| Database tables in Supabase | Postman / Newman API test run |
 
 ## UI/UX Design (Week 05)
 
@@ -75,10 +90,10 @@ User flow: Landing → Registration / Login → Role dashboard → Feature → A
 |---|---|
 | Frontend | React 19, Vite 8, Tailwind CSS 4, React Router 7, Axios, Recharts, lucide-react |
 | Backend | Node.js 24 LTS, Express 5, JWT, bcrypt, express-validator, helmet, node-cron, Nodemailer |
-| Database | MySQL 8 (mysql2) |
+| Database | PostgreSQL 17 on Supabase (node-postgres `pg`) |
 | AI | Google Gemini API (@google/genai) |
-| Testing | Jest, Supertest, Postman |
-| Deployment | Vercel (frontend), Render (backend), Railway (MySQL) |
+| Testing | Postman, Newman, Jest, Supertest |
+| Deployment | Vercel (frontend), Render (backend), Supabase (PostgreSQL) |
 | Tools | GitHub, Figma, draw.io, dbdiagram.io, VS Code |
 
 ## Repository Structure
@@ -89,10 +104,13 @@ cse4104-7c-t06-LifeLink-AI/
 │   ├── src/             # pages, components, context, services
 │   └── .env.example
 ├── backend/             # Node.js + Express REST API (/api/v1)
-│   ├── src/             # routes, controllers, services, models, middleware, jobs, config
+│   ├── src/             # routes, validators, controllers, services, models, middleware, utils, config
+│   ├── scripts/         # db:setup, db:seed
 │   └── .env.example
-├── database/            # schema.sql (11 tables), ERD (DBML)
-├── documentation/       # weekly PDFs, team info, development plan
+├── database/            # PostgreSQL schema.sql (11 tables), seed.sql, ERD (DBML)
+├── postman/             # API collection (54 requests) + Newman test report
+├── documentation/       # weekly PDFs, team info, development plan, backend progress report
+│   ├── screenshots/     # Week 06 backend / database / API test screenshots
 │   └── diagrams/        # architecture, ER, use case, activity, AI workflow (+ draw.io files)
 ├── diagrams/            # same diagrams (Week 04 location, kept for existing links)
 │   └── drawio/          # editable draw.io files
@@ -103,21 +121,23 @@ cse4104-7c-t06-LifeLink-AI/
 
 ## Project Setup
 
-**Requirements:** Node.js 24 LTS (or newer), npm, MySQL 8, Git
+**Requirements:** Node.js 22 LTS (or newer), npm, Git, a Supabase project
 
 ```bash
 # 1. Clone
 git clone https://github.com/TabassumEma/cse4104-7c-t06-LifeLink-AI.git
 cd cse4104-7c-t06-LifeLink-AI
 
-# 2. Database
-mysql -u root -p < database/schema.sql
-
-# 3. Backend
+# 2. Backend + database
 cd backend
-cp .env.example .env        # add DB password, JWT_SECRET, GEMINI_API_KEY, SMTP details
+cp .env.example .env        # add DATABASE_URL (Supabase connection string) and JWT_SECRET
 npm install
+npm run db:setup            # create the 11 tables in Supabase
+npm run db:seed             # demo users (admin@lifelink.test / Password123)
 npm run dev                 # check: http://localhost:5000/api/v1/health
+npm run test:api            # run the Postman collection (in a second terminal)
+
+# 3. (alternative) run database/schema.sql and seed.sql in the Supabase SQL Editor
 
 # 4. Frontend (new terminal)
 cd frontend
@@ -138,7 +158,7 @@ Never commit `.env` files – they are listed in `.gitignore`.
 | W08 | AI integration: Gemini ranking + free-text parsing, fallback | Ema (lead), Marzia |
 | W09 | Feature completion: I'm Going, cooldown, notifications, admin panel | Lamia, Oboni, Ema |
 | W10 | Testing & debugging | Oboni (lead), All |
-| W11 | Deployment (Vercel, Render, Railway) | Lamia (lead), Ema |
+| W11 | Deployment (Vercel, Render, Supabase) | Lamia (lead), Ema |
 | W12 | Documentation | Ema (lead), All |
 | W13 | Presentation preparation | All |
 | W14 | Final presentation & viva | All |
@@ -154,6 +174,7 @@ Full plan with weekly tasks per member: [documentation/DEVELOPMENT_PLAN.md](docu
 - [Week 04 - System Design Document](documentation/CSE4104-7C-T06_SystemDesign.pdf)
 - [Week 05 - UI/UX Design Document](documentation/CSE4104-7C-T06_UIDesign.pdf)
 - [Week 05 - Development Plan](documentation/CSE4104-7C-T06_DevelopmentPlan.pdf)
+- [Week 06 - Backend Progress Report](documentation/CSE4104-7C-T06_BackendProgress.pdf)
 
 ## Diagrams
 
@@ -172,7 +193,8 @@ Not deployed yet (planned for Week 11).
 
 ## Screenshots
 
-UI design screens are in [design/ui-screens/](design/ui-screens/). Screenshots of the running app will be added after Week 07.
+- UI design screens: [design/ui-screens/](design/ui-screens/)
+- Backend, database and API testing: [documentation/screenshots/week06/](documentation/screenshots/week06/)
 
 ## License
 
