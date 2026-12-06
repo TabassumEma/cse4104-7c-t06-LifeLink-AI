@@ -12,8 +12,11 @@ export const pagination = [
   query("limit").optional().isInt({ min: 1, max: 100 }).withMessage("limit must be 1-100").toInt(),
 ];
 
+// In a URL query "+" means a space, so "?blood_group=A+" arrives as "A " – turn it back into "A+"
 export const bloodGroup = (field, location = body) =>
-  location(field).isIn(BLOOD_GROUPS).withMessage(`${field} must be one of ${BLOOD_GROUPS.join(", ")}`);
+  location(field)
+    .customSanitizer((v) => (typeof v === "string" && /^(A|B|AB|O) $/.test(v) ? `${v.trim()}+` : v))
+    .isIn(BLOOD_GROUPS).withMessage(`${field} must be one of ${BLOOD_GROUPS.join(", ")}`);
 
 export const latitude = (field = "latitude") =>
   body(field).optional({ values: "null" }).isFloat({ min: -90, max: 90 }).withMessage("latitude must be between -90 and 90").toFloat();

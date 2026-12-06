@@ -1,6 +1,6 @@
 import { body } from "express-validator";
-import { bloodGroup, latitude, longitude, phone, strongPassword } from "./common.js";
-import { ageInYears } from "../utils/blood.js";
+import { latitude, longitude, phone, strongPassword } from "./common.js";
+import { BLOOD_GROUPS, ageInYears } from "../utils/blood.js";
 
 const isDonor = (value, { req }) => req.body.role === "donor";
 
@@ -23,7 +23,7 @@ export const registerRules = [
       if (age < 18 || age > 65) throw new Error("Donors must be between 18 and 65 years old");
       return true;
     }),
-  bloodGroup("blood_group").if(isDonor),
+  body("blood_group").if(isDonor).isIn(BLOOD_GROUPS).withMessage(`blood_group must be one of ${BLOOD_GROUPS.join(", ")}`),
   body("area").optional({ values: "null" }).trim().isLength({ max: 100 }),
   latitude(),
   longitude(),
