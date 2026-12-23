@@ -3,7 +3,7 @@
 CSE 4104 - Software Development III
 Northern University of Business and Technology, Khulna
 
-**Current stage:** Week 06 – Backend Development & Database Implementation completed · Next: Week 07 Frontend Development
+**Current stage:** Week 07 – Frontend Development & API Integration completed · Next: Week 08 AI Integration
 
 ## Project Title
 
@@ -77,6 +77,24 @@ Supabase dashboard screenshots:
 | ![Table Editor hospitals](documentation/screenshots/week06/17_supabase_table_editor_hospitals.png) | |
 | Table Editor – hospitals table with seed data | |
 
+## Frontend & Integration (Week 07)
+
+- **Frontend:** React 19 + Vite 8 + Tailwind CSS 4, React Router 7, Axios, Recharts ([`frontend/`](frontend/), [routes & structure](frontend/README.md))
+- **Pages (22 routes):** landing, login, register, forgot/reset password, profile, notifications; donor dashboard, requests for me, request details with “I'm Going”, my donations; requester dashboard, my requests, new/edit request, request details with matched donors; admin dashboard, users, blood requests, hospitals, audit log
+- **API integration:** auth, profile, donor profile/availability, hospitals, blood requests (create, list, edit, cancel, re-match), matches, responses, notifications, admin stats/users/requests/audit log – all data loaded live from the backend
+- **Authentication:** JWT stored in local/session storage, Axios Bearer interceptor, protected and role-based routes, automatic logout on 401, guest-only auth pages
+- **Validation & UX:** client-side validation that mirrors the backend rules, backend field errors shown under inputs, loading states, toasts, empty states, confirmation dialogs for cancel/block/remove/“I'm Going”
+- **Responsive:** sidebar on desktop, slide-in menu + bottom navigation on mobile, tested at 1440px, 820px and 390px
+- **Testing:** scripted end-to-end run with headless Chrome against the real API – 20 checks passing
+- **Report:** [Frontend Progress Report](documentation/CSE4104-7C-T06_FrontendProgress.pdf) · screenshots in [`documentation/screenshots/week07/`](documentation/screenshots/week07/)
+
+| | |
+|---|---|
+| ![Requester request details](documentation/screenshots/week07/16_request_details_donor_going.png) | ![Donor I'm Going](documentation/screenshots/week07/24_im_going_success.png) |
+| Requester – matched donors and committed donor | Donor – after pressing “I'm Going” |
+| ![Admin dashboard](documentation/screenshots/week07/30_admin_dashboard.png) | ![Mobile donor dashboard](documentation/screenshots/week07/42_mobile_donor_dashboard.png) |
+| Admin dashboard with blood-group chart | Mobile view |
+
 ## UI/UX Design (Week 05)
 
 14 high-fidelity screens + design system – see [`design/`](design/) and the [UI Design document](documentation/CSE4104-7C-T06_UIDesign.pdf).
@@ -107,7 +125,7 @@ User flow: Landing → Registration / Login → Role dashboard → Feature → A
 ```
 cse4104-7c-t06-LifeLink-AI/
 ├── frontend/            # React + Vite + Tailwind app
-│   ├── src/             # pages, components, context, services
+│   ├── src/             # pages, components, context, services, utils
 │   └── .env.example
 ├── backend/             # Node.js + Express REST API (/api/v1)
 │   ├── src/             # routes, validators, controllers, services, models, middleware, utils, config
@@ -116,7 +134,7 @@ cse4104-7c-t06-LifeLink-AI/
 ├── database/            # PostgreSQL schema.sql (11 tables), seed.sql, ERD (DBML)
 ├── postman/             # API collection (54 requests) + Newman test report
 ├── documentation/       # weekly PDFs, team info, development plan, backend progress report
-│   ├── screenshots/     # Week 06 backend / database / API test screenshots
+│   ├── screenshots/     # week06 (backend/API tests), week07 (frontend UI)
 │   └── diagrams/        # architecture, ER, use case, activity, AI workflow (+ draw.io files)
 ├── diagrams/            # same diagrams (Week 04 location, kept for existing links)
 │   └── drawio/          # editable draw.io files
@@ -140,6 +158,7 @@ cp .env.example .env        # add DATABASE_URL (Supabase connection string) and 
 npm install
 npm run db:setup            # create the 11 tables in Supabase
 npm run db:seed             # demo users (admin@lifelink.test / Password123)
+# optional: database/seed_demo_requests.sql adds a demo blood request
 npm run dev                 # check: http://localhost:5000/api/v1/health
 npm run test:api            # run the Postman collection (in a second terminal)
 
@@ -182,6 +201,8 @@ Full plan with weekly tasks per member: [documentation/DEVELOPMENT_PLAN.md](docu
 - [Week 05 - Development Plan](documentation/CSE4104-7C-T06_DevelopmentPlan.pdf)
 - [Week 06 - Backend Progress Report](documentation/CSE4104-7C-T06_BackendProgress.pdf)
 - [Week 06 - Database Design Document](documentation/CSE4104-7C-T06_DatabaseDesign.pdf)
+- [Week 07 - Frontend Progress Report](documentation/CSE4104-7C-T06_FrontendProgress.pdf)
+- Frontend specs: [design.md](design.md) (design system) · [frontend.md](frontend.md) (engineering guide)
 
 ## Diagrams
 
