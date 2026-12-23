@@ -1,4 +1,4 @@
-import { NavLink } from "react-router-dom";
+import { NavLink, useLocation } from "react-router-dom";
 import {
   LayoutDashboard,
   HeartHandshake,
@@ -56,6 +56,9 @@ export default function Sidebar({
   onCloseMobile,
 }) {
   const menuItems = getMenuItems(role, { unreadCount, matchCount });
+  const { pathname } = useLocation();
+  // "My Requests" should not light up while creating a new request
+  const isItemActive = (to, isActive) => isActive && !(to === "/requester/requests" && pathname.endsWith("/new"));
 
   const linkClass = ({ isActive }) =>
     [
@@ -94,7 +97,12 @@ export default function Sidebar({
           {menuItems.map((item) => {
             const Icon = item.icon;
             return (
-              <NavLink key={item.to} to={item.to} className={linkClass} onClick={onCloseMobile}>
+              <NavLink
+                key={item.to}
+                to={item.to}
+                className={({ isActive }) => linkClass({ isActive: isItemActive(item.to, isActive) })}
+                onClick={onCloseMobile}
+              >
                 <span className="flex items-center gap-2.5">
                   <Icon size={17} />
                   <span>{item.label}</span>
@@ -109,19 +117,6 @@ export default function Sidebar({
           })}
         </nav>
 
-        {role === "donor" && (
-          <div className="mt-6">
-            <p className="px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-              Quick Action
-            </p>
-            <NavLink to="/requester/requests/new" className={linkClass} onClick={onCloseMobile}>
-              <span className="flex items-center gap-2.5">
-                <Plus size={17} />
-                <span>Request Blood</span>
-              </span>
-            </NavLink>
-          </div>
-        )}
       </div>
 
       <div className="p-3 border-t border-slate-100 space-y-1 shrink-0">

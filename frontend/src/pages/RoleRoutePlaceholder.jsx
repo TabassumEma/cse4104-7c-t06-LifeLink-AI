@@ -9,7 +9,7 @@ export default function RoleRoutePlaceholder({ title, description }) {
   const { user } = useAuth();
 
   return (
-    <AppShell title={title} subtitle="Connected to shared AppShell and role guard">
+    <AppShell title={title} subtitle="Planned feature">
       <Card className="max-w-xl mx-auto text-center py-10">
         <div className="mx-auto w-12 h-12 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center">
           <Hammer size={22} />
