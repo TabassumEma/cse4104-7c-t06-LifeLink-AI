@@ -22,14 +22,14 @@ const initial = {
 };
 
 const inputClass =
-  "w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-red-500 focus:outline-none";
+  "w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-brand focus:outline-none";
 
 function Field({ label, error, children }) {
   return (
     <div>
       <label className="mb-1 block text-sm font-medium">{label}</label>
       {children}
-      {error && <p className="mt-1 text-sm text-red-600">{error}</p>}
+      {error && <p className="mt-1 text-sm text-brand">{error}</p>}
     </div>
   );
 }
@@ -97,7 +97,7 @@ export default function DonorRegister() {
         </p>
         <Link
           to="/donor/login"
-          className="mt-6 inline-block rounded-lg bg-red-600 px-6 py-3 font-semibold text-white hover:bg-red-700"
+          className="mt-6 inline-block rounded-lg bg-brand px-6 py-3 font-semibold text-white hover:bg-brand-dark"
         >
           Go to Donor Login
         </Link>
@@ -116,7 +116,7 @@ export default function DonorRegister() {
       <form
         onSubmit={handleSubmit}
         noValidate
-        className="mt-8 grid gap-5 rounded-xl bg-white p-6 shadow sm:grid-cols-2"
+        className="mt-8 grid gap-5 rounded-xl bg-white p-6 border border-slate-200 sm:grid-cols-2"
       >
         <div className="sm:col-span-2">
           <Field label="Full name" error={errors.name}>
@@ -248,13 +248,13 @@ export default function DonorRegister() {
         <div className="sm:col-span-2">
           <button
             type="submit"
-            className="w-full rounded-lg bg-red-600 px-6 py-3 font-semibold text-white hover:bg-red-700"
+            className="w-full rounded-lg bg-brand px-6 py-3 font-semibold text-white hover:bg-brand-dark"
           >
             Register as Donor
           </button>
           <p className="mt-3 text-center text-sm text-gray-600">
             Already registered?{" "}
-            <Link to="/donor/login" className="font-medium text-red-600">
+            <Link to="/donor/login" className="font-medium text-brand">
               Donor Login
             </Link>
           </p>

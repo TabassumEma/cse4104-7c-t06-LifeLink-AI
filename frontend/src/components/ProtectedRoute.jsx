@@ -1,14 +1,22 @@
-import { Navigate } from "react-router-dom";
+import { Navigate, Outlet } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { PageLoader } from "./ui/Spinner";
 
-export default function ProtectedRoute({ role, children }) {
-  const { user } = useAuth();
+export default function ProtectedRoute({ allowedRoles, role }) {
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return <PageLoader />;
+  }
 
   if (!user) {
-    return <Navigate to={role === "admin" ? "/admin/login" : "/donor/login"} replace />;
+    return <Navigate to="/login" replace />;
   }
-  if (user.role !== role) {
+
+  const roles = allowedRoles || (role ? [role] : null);
+  if (roles && !roles.includes(user.role)) {
     return <Navigate to="/" replace />;
   }
-  return children;
+
+  return <Outlet />;
 }

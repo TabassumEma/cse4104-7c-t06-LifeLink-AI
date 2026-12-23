@@ -22,3 +22,11 @@ export const allRequests = [
   { code: "LL-1006", patientName: "Test Patient", bloodGroup: "AB+", hospital: "Unknown Hospital", units: 5, urgency: "Critical", status: "Closed" },
   { code: "LL-1007", patientName: "Karim Mia", bloodGroup: "A+", hospital: "Khulna Medical College Hospital", units: 2, urgency: "Critical", status: "Open" },
 ];
+export const allRequesters = [
+  { id: 101, name: "Nusrat Akter", email: "nusrat.akter@gmail.com", location: "Khulna", status: "Verified" },
+  { id: 102, name: "Sumaiya Mim", email: "sumaiya.mim@gmail.com", location: "Jashore", status: "Pending" },
+  { id: 103, name: "Unknown User #318", email: "fakeblood318@mail.com", location: "Dhaka", status: "Blocked" },
+  { id: 104, name: "Imran Hossain", email: "imran.hossain@gmail.com", location: "Khulna", status: "Verified" },
+  { id: 105, name: "Tania Sultana", email: "tania.sultana@gmail.com", location: "Bagerhat", status: "Verified" },
+  { id: 106, name: "Rakib Hasan", email: "rakib.hasan@gmail.com", location: "Dhaka", status: "Pending" },
+];

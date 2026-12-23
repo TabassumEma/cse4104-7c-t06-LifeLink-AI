@@ -1,5 +1,5 @@
 import { useState } from "react";
-import AdminNav from "../../components/AdminNav";
+
 import { useAuth } from "../../context/AuthContext";
 import { getAdmins, addAdmin } from "../../utils/adminStore";
 import { hashPassword } from "../../utils/hash";
@@ -73,7 +73,7 @@ export default function CreateAdmin() {
 
   return (
     <div>
-      <AdminNav />
+      
       <div className="mx-auto max-w-5xl px-4 py-8">
         <h1 className="text-2xl font-bold">Create Admin</h1>
         <p className="mt-1 text-sm text-gray-600">

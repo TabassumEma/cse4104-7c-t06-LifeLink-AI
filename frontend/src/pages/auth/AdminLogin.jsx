@@ -52,7 +52,7 @@ export default function AdminLogin() {
       <form
         onSubmit={handleSubmit}
         noValidate
-        className="mt-6 space-y-4 rounded-xl bg-white p-6 shadow"
+        className="mt-6 space-y-4 rounded-xl bg-white p-6 border border-slate-200"
       >
         <div>
           <label className="mb-1 block text-sm font-medium">Email</label>
@@ -89,7 +89,7 @@ export default function AdminLogin() {
 
         <p className="text-center text-sm text-gray-600">
           Are you a donor?{" "}
-          <Link to="/donor/login" className="font-medium text-red-600">
+          <Link to="/donor/login" className="font-medium text-brand">
             Donor Login
           </Link>
         </p>

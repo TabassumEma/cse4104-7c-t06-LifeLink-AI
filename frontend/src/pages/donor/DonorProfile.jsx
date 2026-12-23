@@ -1,7 +1,9 @@
 import { useState } from "react";
-import DonorNav from "../../components/DonorNav";
+
 import { getProfile, updateProfile } from "../../utils/donorProfileStore";
 import { isInCooldown, nextEligibleDate, formatDate } from "../../utils/cooldown";
+import { useToast } from "../../components/ui/Toast";
+import Spinner from "../../components/ui/Spinner";
 
 const locations = [
   "Khulna", "Dhaka", "Chattogram", "Rajshahi", "Sylhet", "Barishal",
@@ -10,14 +12,14 @@ const locations = [
 ];
 
 const inputClass =
-  "w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-red-500 focus:outline-none";
+  "w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-brand focus:outline-none";
 
 function Field({ label, error, children }) {
   return (
     <div>
       <label className="mb-1 block text-sm font-medium">{label}</label>
       {children}
-      {error && <p className="mt-1 text-sm text-red-600">{error}</p>}
+      {error && <p className="mt-1 text-sm text-brand">{error}</p>}
     </div>
   );
 }
@@ -33,6 +35,7 @@ export default function DonorProfile() {
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
+    const toast = useToast();
 
   const inCooldown =
     Boolean(profile.lastDonation) && isInCooldown(profile.lastDonation, profile.gender);
@@ -69,14 +72,14 @@ export default function DonorProfile() {
         available: inCooldown ? profile.available : form.available,
       });
       setProfile(updated);
-      setMessage("Your profile has been updated.");
+            toast.success("Your profile has been updated.");
       setLoading(false);
     }, 500);
   };
 
   return (
     <div>
-      <DonorNav />
+      
       <div className="mx-auto max-w-2xl px-4 py-8">
         <h1 className="text-2xl font-bold">My Profile</h1>
         <p className="mt-1 text-sm text-gray-600">
@@ -87,7 +90,7 @@ export default function DonorProfile() {
         <form
           onSubmit={handleSubmit}
           noValidate
-          className="mt-6 grid gap-5 rounded-xl bg-white p-6 shadow sm:grid-cols-2"
+          className="mt-6 grid gap-5 rounded-xl bg-white p-6 border border-slate-200 sm:grid-cols-2"
         >
           <div className="sm:col-span-2">
             <Field label="Full name" error={errors.name}>
@@ -172,9 +175,9 @@ export default function DonorProfile() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full rounded-lg bg-red-600 px-6 py-3 font-semibold text-white hover:bg-red-700 disabled:opacity-60"
+              className="w-full rounded-lg bg-brand px-6 py-3 font-semibold text-white hover:bg-brand-dark disabled:opacity-60"
             >
-              {loading ? "Saving..." : "Save changes"}
+                            {loading ? <Spinner size={16} label="Saving..." /> : "Save changes"}
             </button>
           </div>
         </form>

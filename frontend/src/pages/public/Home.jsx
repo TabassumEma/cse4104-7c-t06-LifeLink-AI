@@ -22,10 +22,10 @@ export default function Home() {
           blood in Bangladesh, using AI to recommend the most suitable donors.
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-4">
-          <Link to="/request" className="rounded-lg bg-red-600 px-6 py-3 font-semibold text-white hover:bg-red-700">
+          <Link to="/request" className="rounded-lg bg-brand px-6 py-3 font-semibold text-white hover:bg-brand-dark">
             Request Blood
           </Link>
-          <Link to="/donor/register" className="rounded-lg border border-red-600 px-6 py-3 font-semibold text-red-600 hover:bg-red-100">
+          <Link to="/donor/register" className="rounded-lg border border-brand px-6 py-3 font-semibold text-brand hover:bg-red-100">
             Become a Donor
           </Link>
         </div>
@@ -36,7 +36,7 @@ export default function Home() {
         <h2 className="mb-8 text-center text-2xl font-bold">Why LifeLink AI?</h2>
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {features.map((f) => (
-            <div key={f.title} className="rounded-xl bg-white p-6 shadow">
+            <div key={f.title} className="rounded-xl bg-white p-6 border border-slate-200">
               <div className="text-3xl">{f.icon}</div>
               <h3 className="mt-3 font-semibold">{f.title}</h3>
               <p className="mt-2 text-sm text-gray-600">{f.text}</p>
@@ -50,7 +50,7 @@ export default function Home() {
         <h2 className="mb-6 text-2xl font-bold">Blood Groups</h2>
         <div className="flex flex-wrap justify-center gap-3">
           {bloodGroups.map((g) => (
-            <span key={g} className="rounded-full bg-red-600 px-5 py-2 font-bold text-white">
+            <span key={g} className="rounded-full bg-brand px-5 py-2 font-bold text-white">
               {g}
             </span>
           ))}

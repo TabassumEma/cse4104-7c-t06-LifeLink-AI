@@ -1,28 +1,59 @@
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
+import api from "../services/api";
 
 const AuthContext = createContext(null);
 
-export const useAuth = () => useContext(AuthContext);
-
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(() => {
-    const saved = localStorage.getItem("lifelink_user");
-    return saved ? JSON.parse(saved) : null;
-  });
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
 
-  const login = (userData) => {
-    setUser(userData);
-    localStorage.setItem("lifelink_user", JSON.stringify(userData));
-  };
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+    if (!token) {
+      setLoading(false);
+      return;
+    }
 
-  const logout = () => {
-    setUser(null);
-    localStorage.removeItem("lifelink_user");
-  };
+    api
+      .get("/auth/me")
+      .then((res) => {
+        setUser(res.data.user || res.data);
+      })
+      .catch(() => {
+        localStorage.removeItem("token");
+        setUser(null);
+      })
+      .finally(() => {
+        setLoading(false);
+      });
+  }, []);
+
+  async function login(email, password) {
+    const res = await api.post("/auth/login", { email, password });
+    const { token, user: loggedInUser } = res.data;
+    localStorage.setItem("token", token);
+    setUser(loggedInUser);
+    return loggedInUser;
+  }
+
+  async function logout() {
+    try {
+      await api.post("/auth/logout");
+    } catch {
+      // Ignore network errors on logout
+    } finally {
+      localStorage.removeItem("token");
+      setUser(null);
+    }
+  }
 
   return (
-    <AuthContext.Provider value={{ user, login, logout }}>
+    <AuthContext.Provider value={{ user, loading, login, logout, setUser }}>
       {children}
     </AuthContext.Provider>
   );
+}
+
+export function useAuth() {
+  return useContext(AuthContext);
 }

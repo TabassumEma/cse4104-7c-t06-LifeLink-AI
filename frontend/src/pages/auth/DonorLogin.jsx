@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 
 const inputClass =
-  "w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-red-500 focus:outline-none";
+  "w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-brand focus:outline-none";
 
 export default function DonorLogin() {
   const [phone, setPhone] = useState("");
@@ -46,7 +46,7 @@ export default function DonorLogin() {
         Log in to manage your profile and respond to blood requests.
       </p>
 
-      <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4 rounded-xl bg-white p-6 shadow">
+      <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4 rounded-xl bg-white p-6 border border-slate-200">
         <div>
           <label className="mb-1 block text-sm font-medium">Phone number</label>
           <input
@@ -76,14 +76,14 @@ export default function DonorLogin() {
         <button
           type="submit"
           disabled={loading}
-          className="w-full rounded-lg bg-red-600 px-6 py-3 font-semibold text-white hover:bg-red-700 disabled:opacity-60"
+          className="w-full rounded-lg bg-brand px-6 py-3 font-semibold text-white hover:bg-brand-dark disabled:opacity-60"
         >
           {loading ? "Logging in..." : "Log in"}
         </button>
 
         <p className="text-center text-sm text-gray-600">
           New donor?{" "}
-          <Link to="/donor/register" className="font-medium text-red-600">
+          <Link to="/donor/register" className="font-medium text-brand">
             Register here
           </Link>
         </p>
