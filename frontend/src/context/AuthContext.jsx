@@ -28,6 +28,7 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => getStoredUser());
   const [donorProfile, setDonorProfile] = useState(null);
   const [loading, setLoading] = useState(() => Boolean(getStoredToken()));
+  const [loggedOut, setLoggedOut] = useState(false);
 
   const forceLogout = useCallback(
     (reason) => {
@@ -84,6 +85,7 @@ export function AuthProvider({ children }) {
 
   const login = async (credentials, rememberMe = true) => {
     const data = await authService.login(credentials);
+    setLoggedOut(false);
     setAuthStorage(data.token, data.user, rememberMe);
     setToken(data.token);
     setUser(data.user);
@@ -92,6 +94,7 @@ export function AuthProvider({ children }) {
 
   const register = async (payload) => {
     const data = await authService.register(payload);
+    setLoggedOut(false);
     setAuthStorage(data.token, data.user, true);
     setToken(data.token);
     setUser(data.user);
@@ -101,6 +104,7 @@ export function AuthProvider({ children }) {
 
   const logout = async () => {
     await authService.logout();
+    setLoggedOut(true);
     clearAuthStorage();
     setToken(null);
     setUser(null);
@@ -120,6 +124,7 @@ export function AuthProvider({ children }) {
     user,
     donorProfile,
     loading,
+    loggedOut,
     isAuthenticated: Boolean(token && user),
     login,
     register,

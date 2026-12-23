@@ -25,18 +25,10 @@ export async function getMyResponses() {
   return res.data;
 }
 
-// Uses dedicated /donors/me/donations if implemented, else falls back to completed responses
+// No dedicated donations endpoint yet: completed donations are responses marked "donated"
 export async function getDonationHistory() {
-  try {
-    const res = await api.get("/donors/me/donations");
-    return res.data;
-  } catch (err) {
-    if (err.status === 404) {
-      const responses = await getMyResponses();
-      return (responses || []).filter((r) => r.status === "donated");
-    }
-    throw err;
-  }
+  const responses = await getMyResponses();
+  return (responses || []).filter((r) => r.status === "donated");
 }
 
 export async function respondToRequest(requestId) {

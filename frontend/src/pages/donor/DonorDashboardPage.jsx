@@ -196,7 +196,7 @@ export default function DonorDashboardPage() {
           <p className="mt-1 text-xs text-slate-500">
             {donor?.last_donation_date
               ? `Last: ${formatDateBD(donor.last_donation_date)}`
-              : "No past donation recorded"}
+              : "Last donation date not set"}
           </p>
         </Card>
 

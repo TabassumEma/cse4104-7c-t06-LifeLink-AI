@@ -12,12 +12,14 @@ function FullPageLoader() {
 }
 
 export function ProtectedRoute({ allowedRoles, children }) {
-  const { isAuthenticated, user, loading } = useAuth();
+  const { isAuthenticated, user, loading, loggedOut } = useAuth();
   const location = useLocation();
 
   if (loading) return <FullPageLoader />;
 
   if (!isAuthenticated) {
+    // After a deliberate logout go to the home page; otherwise ask the user to log in
+    if (loggedOut) return <Navigate to="/" replace />;
     return <Navigate to="/login" state={{ from: location.pathname }} replace />;
   }
 
