@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Users, HeartPulse, Droplet, CheckCircle2, Sparkles } from "lucide-react";
+import { Users, HeartPulse, Droplet, CheckCircle2, Sparkles, Building2 } from "lucide-react";
 import {
   BarChart,
   Bar,
@@ -20,7 +20,6 @@ import { isInCooldown, formatDate } from "../../utils/cooldown";
 
 const bloodGroups = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
 
-// Prototype values. The real numbers will come from the ai_logs table (backend).
 const aiStats = {
   successRate: "97.4%",
   fallbackNote: "2.6% fallback used",
@@ -39,13 +38,12 @@ const tones = {
   violet: "bg-violet-50 text-ai",
 };
 
-// how each audit action is shown in "Recent admin actions"
 const resultInfo = {
   "Verify donor": { label: "Verified", color: "bg-green-100 text-green-800" },
   "Unblock donor": { label: "Unblocked", color: "bg-green-100 text-green-800" },
   "Block donor": { label: "Blocked", color: "bg-red-100 text-red-700" },
   "Delete request": { label: "Removed", color: "bg-red-100 text-red-700" },
-    "Verify requester": { label: "Verified", color: "bg-green-100 text-green-800" },
+  "Verify requester": { label: "Verified", color: "bg-green-100 text-green-800" },
   "Unblock requester": { label: "Unblocked", color: "bg-green-100 text-green-800" },
   "Block requester": { label: "Blocked", color: "bg-red-100 text-red-700" },
   "Close request": { label: "Closed", color: "bg-slate-200 text-slate-700" },
@@ -82,7 +80,6 @@ export default function AdminDashboard() {
   const [toVerify, setToVerify] = useState(null);
   const requests = getAdminRequests();
 
-  // ---- donor numbers ----
   const inCooldown = (d) => d.lastDonation && isInCooldown(d.lastDonation, d.gender);
   const availableDonors = donors.filter(
     (d) => d.status === "Verified" && d.available && !inCooldown(d)
@@ -95,7 +92,6 @@ export default function AdminDashboard() {
     count: availableDonors.filter((d) => d.bloodGroup === g).length,
   }));
 
-  // ---- request numbers ----
   const countStatus = (s) => requests.filter((r) => r.status === s).length;
   const openRequests = requests.filter((r) => r.status === "Open" || r.status === "In Progress");
   const criticalCount = openRequests.filter((r) => r.urgency === "Critical").length;
@@ -111,7 +107,6 @@ export default function AdminDashboard() {
   const maxStatus = Math.max(...statusRows.map((r) => r.count), 1);
 
   const handleVerify = (reason) => {
-    // TODO: backend তৈরি হলে এখানে axios দিয়ে PATCH /admin/users/:id call হবে
     setDonors(setDonorStatus(toVerify.id, "Verified"));
     addAuditLog({ action: "Verify donor", target: toVerify.name, reason, by: user.name });
     setLog(getAuditLog());
@@ -129,10 +124,20 @@ export default function AdminDashboard() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
-      <h1 className="text-2xl font-bold">Admin Dashboard</h1>
-      <p className="text-sm text-muted">Platform overview</p>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold">Admin Dashboard</h1>
+          <p className="text-sm text-muted">Platform overview</p>
+        </div>
+        <Link
+          to="/admin/hospitals"
+          className="inline-flex items-center gap-2 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-red-800"
+        >
+          <Building2 size={16} />
+          Manage Hospitals
+        </Link>
+      </div>
 
-      {/* KPI cards */}
       <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-5">
         <StatCard
           label="Total donors"
@@ -172,7 +177,6 @@ export default function AdminDashboard() {
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
-        {/* donors by blood group */}
         <div className="rounded-xl border border-slate-200 bg-white p-5">
           <h2 className="font-semibold">Donors by blood group</h2>
           <p className="text-xs text-muted">Available donors only</p>
@@ -190,7 +194,6 @@ export default function AdminDashboard() {
           </div>
         </div>
 
-        {/* requests by status */}
         <div className="rounded-xl border border-slate-200 bg-white p-5">
           <h2 className="font-semibold">Requests by status</h2>
           <div className="mt-4 space-y-4">
@@ -214,7 +217,6 @@ export default function AdminDashboard() {
           </div>
         </div>
 
-        {/* pending verification */}
         <div className="rounded-xl border border-slate-200 bg-white p-5">
           <div className="flex items-center justify-between">
             <h2 className="font-semibold">Pending verification</h2>
@@ -258,7 +260,6 @@ export default function AdminDashboard() {
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
-        {/* recent admin actions */}
         <div className="rounded-xl border border-slate-200 bg-white p-5 lg:col-span-2">
           <div className="flex items-center justify-between">
             <h2 className="font-semibold">Recent admin actions</h2>
@@ -310,7 +311,6 @@ export default function AdminDashboard() {
           )}
         </div>
 
-        {/* AI performance */}
         <div className="rounded-xl border border-slate-200 bg-white p-5">
           <div className="flex items-center justify-between">
             <h2 className="font-semibold">AI performance</h2>
