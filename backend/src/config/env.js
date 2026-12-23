@@ -21,6 +21,11 @@ const env = {
   bcryptRounds: Number(process.env.BCRYPT_ROUNDS) || 12,
   clientUrl: process.env.CLIENT_URL || "http://localhost:5173",
 };
+// CLIENT_URL may hold several comma-separated origins (e.g. local dev + deployed site)
+env.allowedOrigins = [...new Set([
+  ...env.clientUrl.split(",").map((o) => o.trim()).filter(Boolean),
+  ...(process.env.NODE_ENV === "production" ? [] : ["http://localhost:5173", "http://localhost:3000"]),
+])];
 env.isProduction = env.nodeEnv === "production";
 
 export default env;
