@@ -138,3 +138,44 @@ export function validateChangePasswordForm(values) {
   }
   return errors;
 }
+
+export function validateRequestForm(values, { isEdit = false } = {}) {
+  const errors = {};
+  if (!values.hospital_id) errors.hospital_id = "Please select a hospital";
+
+  const patient = String(values.patient_name || "").trim();
+  if (!patient) errors.patient_name = "Patient name is required";
+  else if (patient.length < 2 || patient.length > 100) errors.patient_name = "Patient name must be 2–100 characters";
+
+  if (!isEdit && !BLOOD_GROUPS.includes(values.blood_group)) errors.blood_group = "Please select the blood group";
+
+  const units = Number(values.units_needed);
+  if (!Number.isInteger(units) || units < 1 || units > 10) errors.units_needed = "Units must be a whole number between 1 and 10";
+
+  if (!["normal", "urgent", "critical"].includes(values.urgency)) errors.urgency = "Please select urgency";
+
+  if (!values.needed_by) errors.needed_by = "Please choose when the blood is needed";
+  else {
+    // datetime-local values ("YYYY-MM-DDTHH:mm") are entered in Bangladesh time
+    const raw = String(values.needed_by);
+    const d = new Date(raw.length === 16 ? `${raw}:00+06:00` : raw);
+    if (Number.isNaN(d.getTime())) errors.needed_by = "Enter a valid date and time";
+    else if (d <= new Date()) errors.needed_by = "Needed-by time must be in the future";
+  }
+
+  const phone = String(values.contact_phone || "").trim();
+  if (!phone) errors.contact_phone = "Contact phone is required";
+  else if (!isValidBDPhone(phone)) errors.contact_phone = "Enter a valid Bangladeshi number (e.g. 01712345678)";
+
+  if (values.notes && String(values.notes).length > 1000) errors.notes = "Notes can be at most 1000 characters";
+  return errors;
+}
+
+export function validateHospitalForm(values) {
+  const errors = {};
+  const name = String(values.name || "").trim();
+  if (name.length < 3 || name.length > 150) errors.name = "Hospital name must be 3–150 characters";
+  if (String(values.district || "").trim().length < 2) errors.district = "District is required";
+  if (values.phone && !isValidBDPhone(values.phone)) errors.phone = "Enter a valid Bangladeshi number";
+  return errors;
+}

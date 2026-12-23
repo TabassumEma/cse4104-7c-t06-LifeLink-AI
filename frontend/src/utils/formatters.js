@@ -68,3 +68,27 @@ export function getGreetingBD() {
   if (hour < 17) return "Good afternoon";
   return "Good evening";
 }
+
+// ISO string -> value for <input type="datetime-local"> in Bangladesh time (UTC+6)
+export function toDateTimeLocalBD(value) {
+  if (!value) return "";
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return "";
+  return new Date(d.getTime() + 6 * 3600 * 1000).toISOString().slice(0, 16);
+}
+
+// <input type="datetime-local"> value (entered as Bangladesh time) -> ISO with +06:00 offset
+export function fromDateTimeLocalBD(value) {
+  if (!value) return "";
+  return `${value}:00+06:00`;
+}
+
+export function timeAgo(value) {
+  if (!value) return "";
+  const diff = (Date.now() - new Date(value).getTime()) / 1000;
+  if (diff < 60) return "just now";
+  if (diff < 3600) return `${Math.floor(diff / 60)} min ago`;
+  if (diff < 86400) return `${Math.floor(diff / 3600)} h ago`;
+  if (diff < 86400 * 7) return `${Math.floor(diff / 86400)} d ago`;
+  return formatDateBD(value);
+}

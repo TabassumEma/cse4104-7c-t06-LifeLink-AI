@@ -39,3 +39,19 @@ export function daysUntilEligible(nextEligibleDate) {
   const diff = Math.ceil((target.getTime() - todayUtc) / (1000 * 60 * 60 * 24));
   return Math.max(0, diff);
 }
+
+// Which recipient blood groups a donor of each group can give red cells to
+const CAN_DONATE_TO = {
+  "O-": ["O-", "O+", "A-", "A+", "B-", "B+", "AB-", "AB+"],
+  "O+": ["O+", "A+", "B+", "AB+"],
+  "A-": ["A-", "A+", "AB-", "AB+"],
+  "A+": ["A+", "AB+"],
+  "B-": ["B-", "B+", "AB-", "AB+"],
+  "B+": ["B+", "AB+"],
+  "AB-": ["AB-", "AB+"],
+  "AB+": ["AB+"],
+};
+
+export function canDonateTo(donorGroup, recipientGroup) {
+  return (CAN_DONATE_TO[donorGroup] || []).includes(recipientGroup);
+}
