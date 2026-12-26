@@ -86,7 +86,7 @@ Supabase dashboard screenshots:
 - **Validation & UX:** client-side validation that mirrors the backend rules, backend field errors shown under inputs, loading states, toasts, empty states, confirmation dialogs for cancel/block/remove/“I'm Going”
 - **Responsive:** sidebar on desktop, slide-in menu + bottom navigation on mobile, tested at 1440px, 820px and 390px
 - **Testing:** scripted end-to-end run with headless Chrome against the real API – 20 checks passing
-- **Report:** [Frontend Progress Report](documentation/CSE4104-7C-T06_FrontendProgress.pdf) · screenshots in [`documentation/screenshots/week07/`](documentation/screenshots/week07/)
+- **Report:** [Frontend Progress Report](documentation/CSE4104-7C-T06_FrontendProgress.pdf) · [UI Screenshots](documentation/CSE4104-7C-T06_UI_Screenshots.pdf) · screenshots in [`documentation/screenshots/week07/`](documentation/screenshots/week07/)
 
 | | |
 |---|---|
@@ -202,6 +202,7 @@ Full plan with weekly tasks per member: [documentation/DEVELOPMENT_PLAN.md](docu
 - [Week 06 - Backend Progress Report](documentation/CSE4104-7C-T06_BackendProgress.pdf)
 - [Week 06 - Database Design Document](documentation/CSE4104-7C-T06_DatabaseDesign.pdf)
 - [Week 07 - Frontend Progress Report](documentation/CSE4104-7C-T06_FrontendProgress.pdf)
+- [Week 07 - UI Screenshots](documentation/CSE4104-7C-T06_UI_Screenshots.pdf)
 - Frontend specs: [design.md](design.md) (design system) · [frontend.md](frontend.md) (engineering guide)
 
 ## Diagrams
@@ -221,6 +222,7 @@ Not deployed yet (planned for Week 11).
 
 ## Screenshots
 
+- Frontend UI screenshots (PDF): [CSE4104-7C-T06_UI_Screenshots.pdf](documentation/CSE4104-7C-T06_UI_Screenshots.pdf)
 - UI design screens: [design/ui-screens/](design/ui-screens/)
 - Backend, database and API testing: [documentation/screenshots/week06/](documentation/screenshots/week06/)
 
