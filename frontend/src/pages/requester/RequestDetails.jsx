@@ -14,6 +14,7 @@ import {
   BadgeCheck,
   CheckCircle2,
   FileText,
+  AlertTriangle,
 } from "lucide-react";
 import ConfirmDialog from "../../components/ui/ConfirmDialog";
 import EmptyState from "../../components/ui/EmptyState";
@@ -58,11 +59,15 @@ export default function RequestDetails() {
   const [radius, setRadius] = useState(25);
   const [finding, setFinding] = useState(false);
   const [cancelOpen, setCancelOpen] = useState(false);
+  const [matchMethod, setMatchMethod] = useState("ai");
 
-  // TODO: backend তৈরি হলে এখানে axios দিয়ে GET /requests/:id call হবে
   useEffect(() => {
     const timer = setTimeout(() => {
-      setRequest(getMyRequestById(id));
+      const data = getMyRequestById(id);
+      setRequest(data);
+      if (data?.match_method) {
+        setMatchMethod(data.match_method);
+      }
       setLoading(false);
     }, 500);
     return () => clearTimeout(timer);
@@ -71,10 +76,9 @@ export default function RequestDetails() {
   const district =
     request?.district || hospitals.find((h) => h.name === request?.hospital)?.district;
 
-  // TODO: backend তৈরি হলে এখানে Gemini API-র র‍্যাঙ্কিং আসবে
   const ranked = request ? rankDonors(request.bloodGroup, district, radius) : [];
+  const isFallback = matchMethod === "fallback";
 
-  // after posting, the top matching donors are notified (simulated)
   useEffect(() => {
     if (!request) return;
     if (request.status === "Open" && request.notified === 0 && ranked.length > 0) {
@@ -115,7 +119,6 @@ export default function RequestDetails() {
   const stillNeeded = Math.max(0, request.needed - request.committed);
 
   const handleCancel = () => {
-    // TODO: backend তৈরি হলে এখানে axios দিয়ে PATCH /requests/:id/cancel call হবে
     setRequest(updateMyRequest(request.id, { status: "Closed" }));
     setCancelOpen(false);
     toast.success(`Request #${request.id} has been cancelled.`);
@@ -123,7 +126,6 @@ export default function RequestDetails() {
 
   const handleFindMore = () => {
     setFinding(true);
-    // TODO: backend তৈরি হলে এখানে axios দিয়ে POST /requests/:id/find-more call হবে
     setTimeout(() => {
       const before = ranked.length;
       const after = rankDonors(request.bloodGroup, district, 50);
@@ -139,7 +141,6 @@ export default function RequestDetails() {
     }, 1000);
   };
 
-  // ---- prototype tools: what donors will do through the app later ----
   const simulateGoing = () => {
     if (request.committed >= request.needed) return;
     const committed = request.committed + 1;
@@ -174,7 +175,6 @@ export default function RequestDetails() {
         ← Back to dashboard
       </Link>
 
-      {/* request summary */}
       <div className="mt-4 rounded-xl border border-slate-200 bg-white p-5">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex items-start gap-4">
@@ -235,13 +235,17 @@ export default function RequestDetails() {
         </div>
       </div>
 
-      {/* recommended donors */}
       <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <h2 className="text-lg font-bold">Recommended donors</h2>
-            <span className="inline-flex items-center gap-1 rounded-full bg-violet-100 px-2 py-0.5 text-xs font-semibold text-ai">
-              <Sparkles size={12} /> Ranked by Gemini AI
+            <span
+              className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold ${
+                isFallback ? "bg-amber-100 text-amber-800" : "bg-violet-100 text-ai"
+              }`}
+            >
+              {isFallback ? <AlertTriangle size={12} /> : <Sparkles size={12} />}
+              {isFallback ? "Rule-based Fallback" : "Ranked by Gemini AI"}
             </span>
           </div>
           <p className="mt-1 text-xs text-muted">
@@ -274,6 +278,13 @@ export default function RequestDetails() {
           </div>
         )}
       </div>
+
+      {isFallback && (
+        <div className="mt-4 flex items-center gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900">
+          <AlertTriangle size={18} className="shrink-0 text-amber-600" />
+          <span>AI এখন পাওয়া যাচ্ছে না, নিয়ম অনুযায়ী তালিকা দেখানো হচ্ছে</span>
+        </div>
+      )}
 
       {ranked.length === 0 ? (
         <div className="mt-4">
@@ -332,7 +343,7 @@ export default function RequestDetails() {
                       <p className="mt-2 flex items-start gap-2 rounded-lg bg-violet-50 px-3 py-2 text-sm text-ai">
                         <Sparkles size={14} className="mt-0.5 shrink-0" />
                         <span>
-                          <b>Why recommended:</b> {d.reason}
+                          <b>{isFallback ? "Matching reason:" : "Why recommended:"}</b> {d.reason}
                         </span>
                       </p>
                     </div>
@@ -347,7 +358,9 @@ export default function RequestDetails() {
                           style={{ width: `${d.score}%` }}
                         />
                       </div>
-                      <p className="mt-1 text-[11px] text-muted">AI score</p>
+                      <p className="mt-1 text-[11px] text-muted">
+                        {isFallback ? "Rule score" : "AI score"}
+                      </p>
                     </div>
 
                     <div className="w-36 text-right text-sm">
@@ -395,16 +408,15 @@ export default function RequestDetails() {
       <p className="mt-4 flex items-start gap-2 text-xs text-muted">
         <ShieldCheck size={14} className="mt-0.5 shrink-0" />
         AI helps rank donors only. Blood compatibility and donor fitness are confirmed by hospital
-        staff. The ranking here is simulated in this prototype.
+        staff.
       </p>
 
-      {/* prototype tools: shows what donors will trigger later */}
       <div className="mt-8 rounded-xl border border-dashed border-slate-400 p-4">
         <h2 className="text-sm font-semibold text-slate-700">
           Prototype tools (remove before deployment)
         </h2>
         <p className="mt-1 text-xs text-muted">
-          In the final system donors do this themselves with the “I'm Going” button.
+          Use these controls to test AI mode, fallback banner, and donor actions.
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
           <button
@@ -420,6 +432,12 @@ export default function RequestDetails() {
             className="rounded-lg bg-slate-100 px-3 py-2 text-xs font-medium hover:bg-slate-200 disabled:opacity-50"
           >
             Simulate: a committed donor cancels
+          </button>
+          <button
+            onClick={() => setMatchMethod(isFallback ? "ai" : "fallback")}
+            className="rounded-lg bg-amber-100 px-3 py-2 text-xs font-medium text-amber-900 hover:bg-amber-200"
+          >
+            Toggle match_method: {isFallback ? "Switch to AI" : "Simulate Fallback"}
           </button>
         </div>
       </div>

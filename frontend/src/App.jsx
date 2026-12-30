@@ -46,6 +46,7 @@ export default function App() {
         <BrowserRouter>
           <Routes>
             <Route path="/api-test" element={<ApiTest />} />
+
             {/* public pages: top navbar */}
             <Route element={<PublicLayout />}>
               <Route path="/" element={<Home />} />
@@ -68,7 +69,7 @@ export default function App() {
             >
               <Route path="/donor/dashboard" element={<DonorDashboard />} />
               <Route path="/donor/requests" element={<DonorRequests />} />
-<Route path="/donor/requests/:id" element={<DonorRequestDetails />} />
+              <Route path="/donor/requests/:id" element={<DonorRequestDetails />} />
               <Route path="/donor/history" element={<DonationHistory />} />
               <Route path="/donor/notifications" element={<Notifications />} />
               <Route path="/donor/profile" element={<DonorProfile />} />
@@ -89,20 +90,21 @@ export default function App() {
               <Route path="/admin/create" element={<CreateAdmin />} />
               <Route path="/admin/audit" element={<AuditLog />} />
             </Route>
+
             {/* requester pages: sidebar shell */}
-<Route
-  element={
-    <ProtectedRoute role="requester">
-      <AppShell />
-    </ProtectedRoute>
-  }
->
-  <Route path="/requester/dashboard" element={<RequesterDashboard />} />
-  <Route path="/requester/new" element={<NewRequest />} />
-  <Route path="/requester/requests/:id" element={<RequestDetails />} />
-  <Route path="/requester/notifications" element={<RequesterNotifications />} />
-<Route path="/requester/profile" element={<RequesterProfile />} />
-</Route>
+            <Route
+              element={
+                <ProtectedRoute role="requester">
+                  <AppShell />
+                </ProtectedRoute>
+              }
+            >
+              <Route path="/requester/dashboard" element={<RequesterDashboard />} />
+              <Route path="/requester/new" element={<NewRequest />} />
+              <Route path="/requester/requests/:id" element={<RequestDetails />} />
+              <Route path="/requester/notifications" element={<RequesterNotifications />} />
+              <Route path="/requester/profile" element={<RequesterProfile />} />
+            </Route>
           </Routes>
         </BrowserRouter>
       </ToastProvider>
