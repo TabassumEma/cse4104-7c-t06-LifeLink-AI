@@ -1,0 +1,145 @@
+{
+  "info": {
+    "name": "LifeLink AI - Week 8 AI Tests",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Parse Request - Success (200)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": \"খুলনা মেডিকেল কলেজ হাসপাতালে জরুরি ২ ব্যাগ O+ রক্ত লাগবে, রোগীর অবস্থা গুরুতর।\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:5000/api/v1/ai/parse-request",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5000",
+          "path": [
+            "api",
+            "v1",
+            "ai",
+            "parse-request"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"Response is JSON object\", function () {",
+              "  const json = pm.response.json();",
+              "  pm.expect(json).to.be.an(\"object\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Parse Request - Empty Input (400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": \"\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:5000/api/v1/ai/parse-request",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5000",
+          "path": [
+            "api",
+            "v1",
+            "ai",
+            "parse-request"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 400 for empty input\", function () {",
+              "  pm.response.to.have.status(400);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Parse Request - Fallback / No Crash",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": \"Need 1 bag A+ blood at Khulna city hospital urgently\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:5000/api/v1/ai/parse-request",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5000",
+          "path": [
+            "api",
+            "v1",
+            "ai",
+            "parse-request"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Server did not crash (not 500)\", function () {",
+              "  pm.expect(pm.response.code).to.not.eql(500);",
+              "});",
+              "pm.test(\"Fallback or handled response returned\", function () {",
+              "  const json = pm.response.json();",
+              "  pm.expect(json).to.be.an(\"object\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
