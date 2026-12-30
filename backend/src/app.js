@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
+import aiRoutes from "./routes/aiRoutes.js";
 
 const app = express();
 app.use(helmet());
@@ -24,6 +25,10 @@ app.use(express.json());
 app.get("/api/v1/health", (req, res) => {
   res.json({ success: true, data: { service: "LifeLink AI API", status: "ok" } });
 });
+
+// Routes
+app.use("/api/v1/ai", aiRoutes);
+
 
 // Routes are added in Week 06: auth, users, donors, hospitals, requests,
 // responses, donations, notifications, ai, admin, public
