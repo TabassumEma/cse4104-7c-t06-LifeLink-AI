@@ -1,0 +1,15 @@
+{
+  "example_input": {
+    "request": { "blood_group": "O+", "units_needed": 2, "urgency": "urgent", "hours_left": 7 },
+    "donors": [
+      { "donor": "D1", "blood_group": "O+", "exact_match": true, "distance_km": 2.1, "response_rate": 80, "total_donations": 4 },
+      { "donor": "D2", "blood_group": "O-", "exact_match": false, "distance_km": 7.4, "response_rate": 75, "total_donations": 3 }
+    ]
+  },
+  "model_output": {
+    "ranking": [
+      { "donor": "D1", "score": 94, "reason": "Exact O+ match just 2.1 km away and answers 80% of requests." },
+      { "donor": "D2", "score": 68, "reason": "Compatible O- donor 7.4 km away with a 75% response rate." }
+    ]
+  }
+}
