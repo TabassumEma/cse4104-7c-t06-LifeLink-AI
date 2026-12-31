@@ -47,6 +47,14 @@ export function registerUnauthorizedHandler(handler) {
 
 export function normalizeApiError(error) {
   if (!error.response) {
+    if (error.code === "ECONNABORTED" || /timeout/i.test(error.message || "")) {
+      return {
+        status: 408,
+        code: "ECONNABORTED",
+        message: "The request timed out. Please try again.",
+        fieldErrors: {},
+      };
+    }
     return {
       status: 0,
       code: "NETWORK_ERROR",

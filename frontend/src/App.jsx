@@ -11,6 +11,7 @@ import ResetPasswordPage from "./pages/public/ResetPasswordPage.jsx";
 
 import DonorDashboardPage from "./pages/donor/DonorDashboardPage.jsx";
 import ProfilePage from "./pages/shared/ProfilePage.jsx";
+import RequestFormPage from "./pages/requester/RequestFormPage.jsx";
 import RoleRoutePlaceholder from "./pages/RoleRoutePlaceholder.jsx";
 
 export default function App() {
@@ -96,15 +97,7 @@ export default function App() {
                   />
                 }
               />
-              <Route
-                path="/requester/requests/new"
-                element={
-                  <RoleRoutePlaceholder
-                    title="New Blood Request + AI Assistant"
-                    description="Paste free text for Gemini AI form-filling or submit manually."
-                  />
-                }
-              />
+              <Route path="/requester/requests/new" element={<RequestFormPage />} />
               <Route
                 path="/requester/requests/:id"
                 element={

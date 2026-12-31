@@ -138,3 +138,51 @@ export function validateChangePasswordForm(values) {
   }
   return errors;
 }
+
+export function validateBloodRequestForm(values) {
+  const errors = {};
+
+  const patientName = String(values.patient_name || "").trim();
+  if (!patientName) errors.patient_name = "Patient name is required";
+  else if (patientName.length < 2 || patientName.length > 100) {
+    errors.patient_name = "Patient name must be 2–100 characters";
+  }
+
+  if (!BLOOD_GROUPS.includes(values.blood_group)) {
+    errors.blood_group = "Please select a valid blood group";
+  }
+
+  const units = Number(values.units_needed);
+  if (!Number.isInteger(units) || units < 1 || units > 10) {
+    errors.units_needed = "Units needed must be between 1 and 10";
+  }
+
+  if (!["normal", "urgent", "critical"].includes(values.urgency)) {
+    errors.urgency = "Please select an urgency level";
+  }
+
+  if (!values.hospital_id || Number(values.hospital_id) < 1) {
+    errors.hospital_id = "Please select an approved hospital";
+  }
+
+  if (!values.needed_by) {
+    errors.needed_by = "Needed-by date and time is required";
+  } else {
+    const dt = new Date(values.needed_by);
+    if (Number.isNaN(dt.getTime()) || dt <= new Date()) {
+      errors.needed_by = "Needed-by time must be in the future";
+    }
+  }
+
+  const phone = String(values.contact_phone || "").trim();
+  if (!phone) errors.contact_phone = "Contact phone is required";
+  else if (!isValidBDPhone(phone)) {
+    errors.contact_phone = "Enter a valid Bangladeshi number (e.g. 01712345678)";
+  }
+
+  if (values.notes && String(values.notes).trim().length > 1000) {
+    errors.notes = "Notes can be at most 1000 characters";
+  }
+
+  return errors;
+}
