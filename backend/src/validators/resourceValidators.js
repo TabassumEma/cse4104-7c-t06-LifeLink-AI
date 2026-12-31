@@ -73,6 +73,9 @@ export const createRequestRules = [
   neededByRule(false),
   phone("contact_phone"),
   body("notes").optional({ values: "null" }).trim().isLength({ max: 1000 }).withMessage("notes can be at most 1000 characters"),
+  // set when the AI assistant filled the form: the original message is kept with the request
+  body("ai_parsed").optional().isBoolean().withMessage("ai_parsed must be true or false").toBoolean(),
+  body("raw_text").optional({ values: "null" }).trim().isLength({ max: 1000 }).withMessage("raw_text can be at most 1000 characters"),
 ];
 
 export const updateRequestRules = [

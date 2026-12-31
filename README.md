@@ -3,7 +3,7 @@
 CSE 4104 - Software Development III
 Northern University of Business and Technology, Khulna
 
-**Current stage:** Week 07 – Frontend Development & API Integration completed · Next: Week 08 AI Integration
+**Current stage:** Week 08 – AI Integration completed · Next: Week 09 Feature Completion
 
 ## Project Title
 
@@ -77,6 +77,23 @@ Supabase dashboard screenshots:
 | ![Table Editor hospitals](documentation/screenshots/week06/17_supabase_table_editor_hospitals.png) | |
 | Table Editor – hospitals table with seed data | |
 
+## AI Features (Week 08)
+
+Google Gemini (`gemini-3.5-flash-lite`) is called only from the backend. Prompts, tests and results are in [`ai/`](ai/).
+
+- **AI Request Assistant:** write the need in Bangla, Banglish or English and press “AI দিয়ে পূরণ করুন”. AI fills the form and marks what is missing. The requester checks it and submits; AI never posts by itself.
+- **AI donor ranking:** rules pick the eligible donors, then Gemini gives each one a score and a short reason. No names, phones or locations are sent for ranking.
+- **Works without AI:** on a timeout (10 s), rate limit, network error or invalid answer, the form is filled by hand and donors are shown in rule-based order with a banner (`match_method`: `ai` or `fallback`).
+- **Output validation:** wrong blood groups, unknown or duplicate donors, invalid phones and past times never reach the user or the database.
+- **Prompt testing:** 3 versions of each prompt compared on 13 cases ([results](ai/README.md#prompt-test-results))
+- **AI logs:** every call is saved in `ai_logs` and shown to the admin
+- **Report:** [AI Integration Report](documentation/CSE4104-7C-T06_AIIntegrationReport.pdf) · [AI Workflow](documentation/CSE4104-7C-T06_AIWorkflow.pdf) · screenshots in [`documentation/screenshots/week08/`](documentation/screenshots/week08/)
+
+| | |
+|---|---|
+| ![AI filled form](documentation/screenshots/week08/03_ai_filled_form.png) | ![AI ranked donors](documentation/screenshots/week08/05_ai_ranked_donors.png) |
+| Form filled by AI from a Bangla message | Donors ranked by Gemini with reasons |
+
 ## Frontend & Integration (Week 07)
 
 - **Frontend:** React 19 + Vite 8 + Tailwind CSS 4, React Router 7, Axios, Recharts ([`frontend/`](frontend/), [routes & structure](frontend/README.md))
@@ -131,10 +148,11 @@ cse4104-7c-t06-LifeLink-AI/
 │   ├── src/             # routes, validators, controllers, services, models, middleware, utils, config
 │   ├── scripts/         # db:setup, db:seed
 │   └── .env.example
+├── ai/                  # Gemini prompts, prompt tests and results
 ├── database/            # PostgreSQL schema.sql (11 tables), seed.sql, ERD (DBML)
-├── postman/             # API collection (54 requests) + Newman test report
+├── postman/             # API collection (55 requests) + Newman test report
 ├── documentation/       # weekly PDFs, team info, development plan, backend progress report
-│   ├── screenshots/     # week06 (backend/API tests), week07 (frontend UI)
+│   ├── screenshots/     # week06 (backend/API tests), week07 (frontend UI), week08 (AI)
 │   └── diagrams/        # architecture, ER, use case, activity, AI workflow (+ draw.io files)
 ├── diagrams/            # same diagrams (Week 04 location, kept for existing links)
 │   └── drawio/          # editable draw.io files
@@ -154,7 +172,7 @@ cd cse4104-7c-t06-LifeLink-AI
 
 # 2. Backend + database
 cd backend
-cp .env.example .env        # add DATABASE_URL (Supabase connection string) and JWT_SECRET
+cp .env.example .env        # add DATABASE_URL (Supabase connection string), JWT_SECRET and GEMINI_API_KEY
 npm install
 npm run db:setup            # create the 11 tables in Supabase
 npm run db:seed             # demo users (admin@lifelink.test / Password123)
@@ -170,6 +188,8 @@ cp .env.example .env
 npm install
 npm run dev                 # open: http://localhost:5173
 ```
+
+The Gemini key is free from [Google AI Studio](https://aistudio.google.com/apikey). Without it the app still works, using the rule-based fallback.
 
 Never commit `.env` files – they are listed in `.gitignore`.
 
@@ -203,6 +223,8 @@ Full plan with weekly tasks per member: [documentation/DEVELOPMENT_PLAN.md](docu
 - [Week 06 - Database Design Document](documentation/CSE4104-7C-T06_DatabaseDesign.pdf)
 - [Week 07 - Frontend Progress Report](documentation/CSE4104-7C-T06_FrontendProgress.pdf)
 - [Week 07 - UI Screenshots](documentation/CSE4104-7C-T06_UI_Screenshots.pdf)
+- [Week 08 - AI Integration Report](documentation/CSE4104-7C-T06_AIIntegrationReport.pdf)
+- [Week 08 - AI Workflow](documentation/CSE4104-7C-T06_AIWorkflow.pdf)
 - Frontend specs: [design.md](design.md) (design system) · [frontend.md](frontend.md) (engineering guide)
 
 ## Diagrams

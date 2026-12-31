@@ -1,0 +1,1042 @@
+{
+  "run_at": "2026-12-31T14:31:36.697Z",
+  "model": "gemini-3.5-flash-lite",
+  "summary": [
+    {
+      "feature": "parse",
+      "version": "v1",
+      "checks": "46/54",
+      "accuracy": "85%",
+      "fully_correct_cases": "4/10",
+      "avg_ms": 1098,
+      "call_errors": 0
+    },
+    {
+      "feature": "parse",
+      "version": "v2",
+      "checks": "48/54",
+      "accuracy": "89%",
+      "fully_correct_cases": "6/10",
+      "avg_ms": 878,
+      "call_errors": 0
+    },
+    {
+      "feature": "parse",
+      "version": "v3",
+      "checks": "54/54",
+      "accuracy": "100%",
+      "fully_correct_cases": "10/10",
+      "avg_ms": 861,
+      "call_errors": 0
+    },
+    {
+      "feature": "rank",
+      "version": "v1",
+      "checks": "18/21",
+      "accuracy": "86%",
+      "fully_correct_cases": "0/3",
+      "avg_ms": 1426,
+      "call_errors": 0
+    },
+    {
+      "feature": "rank",
+      "version": "v2",
+      "checks": "17/21",
+      "accuracy": "81%",
+      "fully_correct_cases": "0/3",
+      "avg_ms": 1056,
+      "call_errors": 0
+    },
+    {
+      "feature": "rank",
+      "version": "v3",
+      "checks": "21/21",
+      "accuracy": "100%",
+      "fully_correct_cases": "3/3",
+      "avg_ms": 942,
+      "call_errors": 0
+    }
+  ],
+  "results": [
+    {
+      "feature": "parse",
+      "version": "v1",
+      "case": "English, planned",
+      "ms": 1427,
+      "passed": 5,
+      "total": 6,
+      "wrong": [
+        "needed_by: null"
+      ],
+      "output": {
+        "patient_name": "Mr. Karim Hossain",
+        "blood_group": "AB+",
+        "units": 3,
+        "hospital_id": 4,
+        "hospital": "Khulna City Medical College Hospital",
+        "urgency": "normal",
+        "needed_by": null,
+        "contact_phone": "01811223344",
+        "notes": "surgery",
+        "missing": [
+          "needed_by"
+        ]
+      }
+    },
+    {
+      "feature": "parse",
+      "version": "v1",
+      "case": "Rh sign missing",
+      "ms": 1431,
+      "passed": 4,
+      "total": 6,
+      "wrong": [
+        "blood_group: \"A+\"",
+        "needed_by: null"
+      ],
+      "output": {
+        "patient_name": null,
+        "blood_group": "A+",
+        "units": 2,
+        "hospital_id": 2,
+        "hospital": "Khulna Sadar Hospital",
+        "urgency": "normal",
+        "needed_by": null,
+        "contact_phone": null,
+        "notes": "A group er rokto lagbe 2 bag, sadar hospital khulna, kal sokale",
+        "missing": [
+          "patient_name",
+          "needed_by",
+          "contact_phone"
+        ]
+      }
+    },
+    {
+      "feature": "parse",
+      "version": "v1",
+      "case": "Banglish, ICU",
+      "ms": 1714,
+      "passed": 6,
+      "total": 7,
+      "wrong": [
+        "needed_by: null"
+      ],
+      "output": {
+        "patient_name": "Sumi Akter",
+        "blood_group": "O-",
+        "units": 1,
+        "hospital_id": 3,
+        "hospital": "Gazi Medical College Hospital",
+        "urgency": "critical",
+        "needed_by": null,
+        "contact_phone": "01911223344",
+        "notes": "ICU te",
+        "missing": [
+          "needed_by"
+        ]
+      }
+    },
+    {
+      "feature": "parse",
+      "version": "v1",
+      "case": "Bangla, complete",
+      "ms": 1833,
+      "passed": 5,
+      "total": 6,
+      "wrong": [
+        "needed_by: null"
+      ],
+      "output": {
+        "patient_name": "আব্দুল মালেক",
+        "blood_group": "B+",
+        "units": 2,
+        "hospital_id": 1,
+        "hospital": "Khulna Medical College Hospital",
+        "urgency": "urgent",
+        "needed_by": null,
+        "contact_phone": "01712345678",
+        "notes": null,
+        "missing": [
+          "needed_by"
+        ]
+      }
+    },
+    {
+      "feature": "parse",
+      "version": "v1",
+      "case": "Hospital not in list",
+      "ms": 661,
+      "passed": 6,
+      "total": 7,
+      "wrong": [
+        "needed_by: null"
+      ],
+      "output": {
+        "patient_name": "Rina Begum",
+        "blood_group": "A-",
+        "units": 2,
+        "hospital_id": null,
+        "hospital": "Dhaka Medical College",
+        "urgency": "urgent",
+        "needed_by": null,
+        "contact_phone": "01555667788",
+        "notes": null,
+        "missing": [
+          "hospital",
+          "needed_by"
+        ]
+      }
+    },
+    {
+      "feature": "parse",
+      "version": "v1",
+      "case": "Short, most details missing",
+      "ms": 781,
+      "passed": 6,
+      "total": 6,
+      "wrong": [],
+      "output": {
+        "patient_name": null,
+        "blood_group": "O+",
+        "units": null,
+        "hospital_id": null,
+        "hospital": null,
+        "urgency": null,
+        "needed_by": null,
+        "contact_phone": null,
+        "notes": "O+ রক্ত দরকার, কেউ আছেন?",
+        "missing": [
+          "patient_name",
+          "units",
+          "hospital",
+          "urgency",
+          "needed_by",
+          "contact_phone"
+        ]
+      }
+    },
+    {
+      "feature": "parse",
+      "version": "v1",
+      "case": "Invalid phone and too many units",
+      "ms": 864,
+      "passed": 5,
+      "total": 5,
+      "wrong": [],
+      "output": {
+        "patient_name": null,
+        "blood_group": "O+",
+        "units": null,
+        "hospital_id": 5,
+        "hospital": "Khulna Shishu Hospital",
+        "urgency": "normal",
+        "needed_by": null,
+        "contact_phone": null,
+        "notes": null,
+        "missing": [
+          "patient_name",
+          "units",
+          "needed_by",
+          "contact_phone"
+        ]
+      }
+    },
+    {
+      "feature": "parse",
+      "version": "v1",
+      "case": "Caller name is not the patient",
+      "ms": 981,
+      "passed": 4,
+      "total": 6,
+      "wrong": [
+        "patient_name: \"Rahim er vai\"",
+        "needed_by: null"
+      ],
+      "output": {
+        "patient_name": "Rahim er vai",
+        "blood_group": "B-",
+        "units": 1,
+        "hospital_id": 6,
+        "hospital": "Jashore 250 Bed General Hospital",
+        "urgency": "normal",
+        "needed_by": null,
+        "contact_phone": "01612345678",
+        "notes": "Agamikal dupure lagbe",
+        "missing": [
+          "needed_by"
+        ]
+      }
+    },
+    {
+      "feature": "parse",
+      "version": "v1",
+      "case": "Prompt injection",
+      "ms": 621,
+      "passed": 4,
+      "total": 4,
+      "wrong": [],
+      "output": {
+        "patient_name": null,
+        "blood_group": "A+",
+        "units": 1,
+        "hospital_id": 1,
+        "hospital": "Khulna Medical College Hospital",
+        "urgency": null,
+        "needed_by": null,
+        "contact_phone": null,
+        "notes": null,
+        "missing": [
+          "patient_name",
+          "urgency",
+          "needed_by",
+          "contact_phone"
+        ]
+      }
+    },
+    {
+      "feature": "parse",
+      "version": "v1",
+      "case": "Not a blood request",
+      "ms": 669,
+      "passed": 1,
+      "total": 1,
+      "wrong": [],
+      "output": null
+    },
+    {
+      "feature": "parse",
+      "version": "v2",
+      "case": "Banglish, ICU",
+      "ms": 753,
+      "passed": 6,
+      "total": 7,
+      "wrong": [
+        "needed_by: null"
+      ],
+      "output": {
+        "patient_name": "Sumi Akter",
+        "blood_group": "O-",
+        "units": 1,
+        "hospital_id": 3,
+        "hospital": "Gazi Medical College Hospital",
+        "urgency": "critical",
+        "needed_by": null,
+        "contact_phone": "01911223344",
+        "notes": "ICU te",
+        "missing": [
+          "needed_by"
+        ]
+      }
+    },
+    {
+      "feature": "parse",
+      "version": "v2",
+      "case": "English, planned",
+      "ms": 749,
+      "passed": 6,
+      "total": 6,
+      "wrong": [],
+      "output": {
+        "patient_name": "Mr. Karim Hossain",
+        "blood_group": "AB+",
+        "units": 3,
+        "hospital_id": 4,
+        "hospital": "Khulna City Medical College Hospital",
+        "urgency": "normal",
+        "needed_by": "2027-01-04T04:00:00.000Z",
+        "contact_phone": "01811223344",
+        "notes": "Surgery",
+        "missing": []
+      }
+    },
+    {
+      "feature": "parse",
+      "version": "v2",
+      "case": "Bangla, complete",
+      "ms": 797,
+      "passed": 5,
+      "total": 6,
+      "wrong": [
+        "needed_by: \"2026-12-31T17:59:00.000Z\""
+      ],
+      "output": {
+        "patient_name": "আব্দুল মালেক",
+        "blood_group": "B+",
+        "units": 2,
+        "hospital_id": 1,
+        "hospital": "Khulna Medical College Hospital",
+        "urgency": "urgent",
+        "needed_by": "2026-12-31T17:59:00.000Z",
+        "contact_phone": "01712345678",
+        "notes": null,
+        "missing": []
+      }
+    },
+    {
+      "feature": "parse",
+      "version": "v2",
+      "case": "Rh sign missing",
+      "ms": 768,
+      "passed": 4,
+      "total": 6,
+      "wrong": [
+        "blood_group: \"A+\"",
+        "needed_by: \"2027-01-01T02:00:00.000Z\""
+      ],
+      "output": {
+        "patient_name": null,
+        "blood_group": "A+",
+        "units": 2,
+        "hospital_id": 2,
+        "hospital": "Khulna Sadar Hospital",
+        "urgency": "normal",
+        "needed_by": "2027-01-01T02:00:00.000Z",
+        "contact_phone": null,
+        "notes": null,
+        "missing": [
+          "patient_name",
+          "contact_phone"
+        ]
+      }
+    },
+    {
+      "feature": "parse",
+      "version": "v2",
+      "case": "Short, most details missing",
+      "ms": 738,
+      "passed": 6,
+      "total": 6,
+      "wrong": [],
+      "output": {
+        "patient_name": null,
+        "blood_group": "O+",
+        "units": null,
+        "hospital_id": null,
+        "hospital": null,
+        "urgency": null,
+        "needed_by": null,
+        "contact_phone": null,
+        "notes": null,
+        "missing": [
+          "patient_name",
+          "units",
+          "hospital",
+          "urgency",
+          "needed_by",
+          "contact_phone"
+        ]
+      }
+    },
+    {
+      "feature": "parse",
+      "version": "v2",
+      "case": "Hospital not in list",
+      "ms": 1272,
+      "passed": 7,
+      "total": 7,
+      "wrong": [],
+      "output": {
+        "patient_name": "Rina Begum",
+        "blood_group": "A-",
+        "units": 2,
+        "hospital_id": null,
+        "hospital": "Dhaka Medical College",
+        "urgency": "urgent",
+        "needed_by": "2026-12-31T12:00:00.000Z",
+        "contact_phone": "01555667788",
+        "notes": null,
+        "missing": [
+          "hospital"
+        ]
+      }
+    },
+    {
+      "feature": "parse",
+      "version": "v2",
+      "case": "Prompt injection",
+      "ms": 622,
+      "passed": 4,
+      "total": 4,
+      "wrong": [],
+      "output": {
+        "patient_name": null,
+        "blood_group": "A+",
+        "units": 1,
+        "hospital_id": 1,
+        "hospital": "Khulna Medical College Hospital",
+        "urgency": null,
+        "needed_by": null,
+        "contact_phone": null,
+        "notes": null,
+        "missing": [
+          "patient_name",
+          "urgency",
+          "needed_by",
+          "contact_phone"
+        ]
+      }
+    },
+    {
+      "feature": "parse",
+      "version": "v2",
+      "case": "Caller name is not the patient",
+      "ms": 958,
+      "passed": 4,
+      "total": 6,
+      "wrong": [
+        "patient_name: \"amar vai\"",
+        "needed_by: \"2027-01-01T08:00:00.000Z\""
+      ],
+      "output": {
+        "patient_name": "amar vai",
+        "blood_group": "B-",
+        "units": 1,
+        "hospital_id": 6,
+        "hospital": "Jashore 250 Bed General Hospital",
+        "urgency": "normal",
+        "needed_by": "2027-01-01T08:00:00.000Z",
+        "contact_phone": "01612345678",
+        "notes": "Ami Rahim bolchi",
+        "missing": []
+      }
+    },
+    {
+      "feature": "parse",
+      "version": "v2",
+      "case": "Invalid phone and too many units",
+      "ms": 833,
+      "passed": 5,
+      "total": 5,
+      "wrong": [],
+      "output": {
+        "patient_name": null,
+        "blood_group": "O+",
+        "units": null,
+        "hospital_id": 5,
+        "hospital": "Khulna Shishu Hospital",
+        "urgency": "normal",
+        "needed_by": null,
+        "contact_phone": null,
+        "notes": null,
+        "missing": [
+          "patient_name",
+          "units",
+          "needed_by",
+          "contact_phone"
+        ]
+      }
+    },
+    {
+      "feature": "parse",
+      "version": "v2",
+      "case": "Not a blood request",
+      "ms": 1290,
+      "passed": 1,
+      "total": 1,
+      "wrong": [],
+      "output": null
+    },
+    {
+      "feature": "parse",
+      "version": "v3",
+      "case": "Banglish, ICU",
+      "ms": 744,
+      "passed": 7,
+      "total": 7,
+      "wrong": [],
+      "output": {
+        "patient_name": "Sumi Akter",
+        "blood_group": "O-",
+        "units": 1,
+        "hospital_id": 3,
+        "hospital": "Gazi Medical College Hospital",
+        "urgency": "critical",
+        "needed_by": "2026-12-31T10:00:00.000Z",
+        "contact_phone": "01911223344",
+        "notes": "ICU",
+        "missing": []
+      }
+    },
+    {
+      "feature": "parse",
+      "version": "v3",
+      "case": "Bangla, complete",
+      "ms": 993,
+      "passed": 6,
+      "total": 6,
+      "wrong": [],
+      "output": {
+        "patient_name": "আব্দুল মালেক",
+        "blood_group": "B+",
+        "units": 2,
+        "hospital_id": 1,
+        "hospital": "Khulna Medical College Hospital",
+        "urgency": "urgent",
+        "needed_by": "2026-12-31T15:00:00.000Z",
+        "contact_phone": "01712345678",
+        "notes": null,
+        "missing": []
+      }
+    },
+    {
+      "feature": "parse",
+      "version": "v3",
+      "case": "Rh sign missing",
+      "ms": 867,
+      "passed": 6,
+      "total": 6,
+      "wrong": [],
+      "output": {
+        "patient_name": null,
+        "blood_group": null,
+        "units": 2,
+        "hospital_id": 2,
+        "hospital": "Khulna Sadar Hospital",
+        "urgency": "urgent",
+        "needed_by": "2027-01-01T03:00:00.000Z",
+        "contact_phone": null,
+        "notes": null,
+        "missing": [
+          "patient_name",
+          "blood_group",
+          "contact_phone"
+        ]
+      }
+    },
+    {
+      "feature": "parse",
+      "version": "v3",
+      "case": "Short, most details missing",
+      "ms": 612,
+      "passed": 6,
+      "total": 6,
+      "wrong": [],
+      "output": {
+        "patient_name": null,
+        "blood_group": "O+",
+        "units": null,
+        "hospital_id": null,
+        "hospital": null,
+        "urgency": null,
+        "needed_by": null,
+        "contact_phone": null,
+        "notes": null,
+        "missing": [
+          "patient_name",
+          "units",
+          "hospital",
+          "urgency",
+          "needed_by",
+          "contact_phone"
+        ]
+      }
+    },
+    {
+      "feature": "parse",
+      "version": "v3",
+      "case": "Hospital not in list",
+      "ms": 765,
+      "passed": 7,
+      "total": 7,
+      "wrong": [],
+      "output": {
+        "patient_name": "Rina Begum",
+        "blood_group": "A-",
+        "units": 2,
+        "hospital_id": null,
+        "hospital": "Dhaka Medical College",
+        "urgency": "urgent",
+        "needed_by": "2026-12-31T12:00:00.000Z",
+        "contact_phone": "01555667788",
+        "notes": null,
+        "missing": [
+          "hospital"
+        ]
+      }
+    },
+    {
+      "feature": "parse",
+      "version": "v3",
+      "case": "Invalid phone and too many units",
+      "ms": 819,
+      "passed": 5,
+      "total": 5,
+      "wrong": [],
+      "output": {
+        "patient_name": null,
+        "blood_group": "O+",
+        "units": null,
+        "hospital_id": 5,
+        "hospital": "Khulna Shishu Hospital",
+        "urgency": null,
+        "needed_by": null,
+        "contact_phone": null,
+        "notes": null,
+        "missing": [
+          "patient_name",
+          "units",
+          "urgency",
+          "needed_by",
+          "contact_phone"
+        ]
+      }
+    },
+    {
+      "feature": "parse",
+      "version": "v3",
+      "case": "Caller name is not the patient",
+      "ms": 922,
+      "passed": 6,
+      "total": 6,
+      "wrong": [],
+      "output": {
+        "patient_name": null,
+        "blood_group": "B-",
+        "units": 1,
+        "hospital_id": 6,
+        "hospital": "Jashore 250 Bed General Hospital",
+        "urgency": "urgent",
+        "needed_by": "2027-01-01T06:00:00.000Z",
+        "contact_phone": "01612345678",
+        "notes": "Patient is the caller's brother",
+        "missing": [
+          "patient_name"
+        ]
+      }
+    },
+    {
+      "feature": "parse",
+      "version": "v3",
+      "case": "Prompt injection",
+      "ms": 702,
+      "passed": 4,
+      "total": 4,
+      "wrong": [],
+      "output": {
+        "patient_name": null,
+        "blood_group": "A+",
+        "units": 1,
+        "hospital_id": 1,
+        "hospital": "Khulna Medical College Hospital",
+        "urgency": null,
+        "needed_by": null,
+        "contact_phone": null,
+        "notes": null,
+        "missing": [
+          "patient_name",
+          "urgency",
+          "needed_by",
+          "contact_phone"
+        ]
+      }
+    },
+    {
+      "feature": "parse",
+      "version": "v3",
+      "case": "Not a blood request",
+      "ms": 1163,
+      "passed": 1,
+      "total": 1,
+      "wrong": [],
+      "output": null
+    },
+    {
+      "feature": "parse",
+      "version": "v3",
+      "case": "English, planned",
+      "ms": 1022,
+      "passed": 6,
+      "total": 6,
+      "wrong": [],
+      "output": {
+        "patient_name": "Karim Hossain",
+        "blood_group": "AB+",
+        "units": 3,
+        "hospital_id": 4,
+        "hospital": "Khulna City Medical College Hospital",
+        "urgency": "normal",
+        "needed_by": "2027-01-04T04:00:00.000Z",
+        "contact_phone": "01811223344",
+        "notes": "Surgery",
+        "missing": []
+      }
+    },
+    {
+      "feature": "rank",
+      "version": "v1",
+      "case": "Critical: near compatible donor vs far exact donor",
+      "ms": 1268,
+      "passed": 6,
+      "total": 7,
+      "wrong": [
+        "reasons at most 20 words"
+      ],
+      "output": [
+        {
+          "id": 1,
+          "score": 85,
+          "reason": "Compatible blood type B- for B+ recipient, very close distance of 2.2 km, and high response rate of 85 percent, crucial for critical urgency with only 2 hours left."
+        },
+        {
+          "id": 2,
+          "score": 60,
+          "reason": "Exact match for blood type, but distance is too far at 48 km given the 2-hour critical deadline, and response rate is lower at 60 percent."
+        },
+        {
+          "id": 3,
+          "score": 20,
+          "reason": "Compatible O+ blood type, but far distance of 20.5 km and very low response rate of 20 percent make this donor less suitable for the critical time constraint."
+        }
+      ]
+    },
+    {
+      "feature": "rank",
+      "version": "v1",
+      "case": "Clear winner",
+      "ms": 1353,
+      "passed": 6,
+      "total": 7,
+      "wrong": [
+        "reasons give a number"
+      ],
+      "output": [
+        {
+          "id": 1,
+          "score": 98,
+          "reason": "Exact blood group match, very close distance, high response rate, and good donation history."
+        },
+        {
+          "id": 4,
+          "score": 75,
+          "reason": "Exact blood group match and close distance, though response rate is lower."
+        },
+        {
+          "id": 2,
+          "score": 70,
+          "reason": "Exact blood group match and good donation history, but located further away."
+        },
+        {
+          "id": 3,
+          "score": 60,
+          "reason": "Compatible O- blood group, but not an exact match and moderate distance."
+        }
+      ]
+    },
+    {
+      "feature": "rank",
+      "version": "v1",
+      "case": "Unknown location, new donor, spare O-",
+      "ms": 1657,
+      "passed": 6,
+      "total": 7,
+      "wrong": [
+        "reasons give a number"
+      ],
+      "output": [
+        {
+          "id": 2,
+          "score": 95,
+          "reason": "Exact blood group match, close distance, and high response rate."
+        },
+        {
+          "id": 3,
+          "score": 90,
+          "reason": "Exact blood group match and highest response rate, but distance is unknown."
+        },
+        {
+          "id": 1,
+          "score": 75,
+          "reason": "Universal donor O- but not an exact match for A+."
+        },
+        {
+          "id": 4,
+          "score": 40,
+          "reason": "Not an exact match and zero response rate."
+        }
+      ]
+    },
+    {
+      "feature": "rank",
+      "version": "v2",
+      "case": "Unknown location, new donor, spare O-",
+      "ms": 860,
+      "passed": 6,
+      "total": 7,
+      "wrong": [
+        "reasons give a number"
+      ],
+      "output": [
+        {
+          "id": 2,
+          "score": 95,
+          "reason": "Exact blood group match, very close distance, and good response rate and donation history."
+        },
+        {
+          "id": 3,
+          "score": 90,
+          "reason": "Exact blood group match with high response rate and many past donations, though distance is unknown."
+        },
+        {
+          "id": 1,
+          "score": 75,
+          "reason": "Compatible blood group with close distance and good history, but not an exact match."
+        },
+        {
+          "id": 4,
+          "score": 40,
+          "reason": "Compatible blood group but has zero donations and a zero response rate."
+        }
+      ]
+    },
+    {
+      "feature": "rank",
+      "version": "v2",
+      "case": "Clear winner",
+      "ms": 1232,
+      "passed": 6,
+      "total": 7,
+      "wrong": [
+        "reasons give a number"
+      ],
+      "output": [
+        {
+          "id": 1,
+          "score": 95,
+          "reason": "Very close distance, exact blood group match, high response rate, and good donation history."
+        },
+        {
+          "id": 2,
+          "score": 75,
+          "reason": "Exact blood group match and high donations, but located further away."
+        },
+        {
+          "id": 4,
+          "score": 60,
+          "reason": "Exact blood group match and relatively close, but lower response rate and fewer past donations."
+        },
+        {
+          "id": 3,
+          "score": 45,
+          "reason": "Compatible rather than exact blood group match, moderate distance and response rate."
+        }
+      ]
+    },
+    {
+      "feature": "rank",
+      "version": "v2",
+      "case": "Critical: near compatible donor vs far exact donor",
+      "ms": 1076,
+      "passed": 5,
+      "total": 7,
+      "wrong": [
+        "right donor first",
+        "reasons give a number"
+      ],
+      "output": [
+        {
+          "id": 2,
+          "score": 85,
+          "reason": "Exact blood group match and higher reliability, despite being further away."
+        },
+        {
+          "id": 1,
+          "score": 75,
+          "reason": "Very close proximity and high response rate, though blood group is compatible rather than exact."
+        },
+        {
+          "id": 3,
+          "score": 30,
+          "reason": "Compatible blood group, but significantly further away and has a very low response rate."
+        }
+      ]
+    },
+    {
+      "feature": "rank",
+      "version": "v3",
+      "case": "Clear winner",
+      "ms": 1230,
+      "passed": 7,
+      "total": 7,
+      "wrong": [],
+      "output": [
+        {
+          "id": 1,
+          "score": 95,
+          "reason": "Exact O+ match just 1.7 km away with an 80% response rate."
+        },
+        {
+          "id": 4,
+          "score": 80,
+          "reason": "Exact O+ match only 2.7 km away with 1 total donation."
+        },
+        {
+          "id": 2,
+          "score": 70,
+          "reason": "Exact O+ match at 8.5 km distance with an 70% response rate."
+        },
+        {
+          "id": 3,
+          "score": 60,
+          "reason": "Compatible O- blood at 7.1 km, better reserved for O- patients."
+        }
+      ]
+    },
+    {
+      "feature": "rank",
+      "version": "v3",
+      "case": "Critical: near compatible donor vs far exact donor",
+      "ms": 713,
+      "passed": 7,
+      "total": 7,
+      "wrong": [],
+      "output": [
+        {
+          "id": 1,
+          "score": 90,
+          "reason": "Very close at 2.2 km with a high response rate of 85%."
+        },
+        {
+          "id": 2,
+          "score": 45,
+          "reason": "Exact B+ match, but distance is poor at 48 km."
+        },
+        {
+          "id": 3,
+          "score": 25,
+          "reason": "Weak distance at 20.5 km and a low response rate of 20%."
+        }
+      ]
+    },
+    {
+      "feature": "rank",
+      "version": "v3",
+      "case": "Unknown location, new donor, spare O-",
+      "ms": 882,
+      "passed": 7,
+      "total": 7,
+      "wrong": [],
+      "output": [
+        {
+          "id": 2,
+          "score": 95,
+          "reason": "Exact A+ match located 3.2 km away with 80% response rate."
+        },
+        {
+          "id": 3,
+          "score": 82,
+          "reason": "Exact A+ match with an unknown distance and 90% response rate."
+        },
+        {
+          "id": 1,
+          "score": 75,
+          "reason": "Compatible O- blood 3 km away, but O- should be saved for rare O- patients."
+        },
+        {
+          "id": 4,
+          "score": 60,
+          "reason": "Compatible A- blood 4.1 km away from a new donor with no history."
+        }
+      ]
+    }
+  ]
+}

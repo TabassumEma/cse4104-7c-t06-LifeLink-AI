@@ -13,9 +13,10 @@ const FROM = `FROM blood_requests r
 export async function create(client, r) {
   const { rows } = await client.query(
     `INSERT INTO blood_requests (requester_id, hospital_id, patient_name, blood_group, units_needed,
-                                 urgency, needed_by, contact_phone, notes)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING request_id`,
-    [r.requester_id, r.hospital_id, r.patient_name, r.blood_group, r.units_needed, r.urgency, r.needed_by, r.contact_phone, r.notes ?? null]
+                                 urgency, needed_by, contact_phone, notes, ai_parsed, raw_text)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING request_id`,
+    [r.requester_id, r.hospital_id, r.patient_name, r.blood_group, r.units_needed, r.urgency, r.needed_by, r.contact_phone, r.notes ?? null,
+      r.ai_parsed ?? false, r.raw_text ?? null]
   );
   return rows[0].request_id;
 }
@@ -92,16 +93,22 @@ export async function setCommitted(client, id, unitsCommitted, status) {
 
 // ---------- donor matches ----------
 export async function saveMatches(client, requestId, matches) {
+  // donors from an earlier run who are no longer eligible lose their rank (the row is kept)
+  await client.query(
+    `UPDATE donor_matches SET ai_rank = NULL WHERE request_id = $1 AND donor_id <> ALL($2::int[])`,
+    [requestId, matches.map((m) => m.donor_id)]
+  );
   const inserted = [];
   for (const m of matches) {
     const { rows } = await client.query(
       `INSERT INTO donor_matches (request_id, donor_id, distance_km, ai_rank, ai_score, ai_reason, match_method)
-       VALUES ($1, $2, $3, $4, $5, $6, 'fallback')
+       VALUES ($1, $2, $3, $4, $5, $6, $7)
        ON CONFLICT (request_id, donor_id) DO UPDATE
          SET distance_km = EXCLUDED.distance_km, ai_rank = EXCLUDED.ai_rank,
-             ai_score = EXCLUDED.ai_score, ai_reason = EXCLUDED.ai_reason
+             ai_score = EXCLUDED.ai_score, ai_reason = EXCLUDED.ai_reason,
+             match_method = EXCLUDED.match_method
        RETURNING match_id, donor_id, (xmax = 0) AS is_new`,
-      [requestId, m.donor_id, m.distance_km, m.rank, m.score, m.reason]
+      [requestId, m.donor_id, m.distance_km, m.rank, m.score, m.reason, m.match_method]
     );
     inserted.push({ ...rows[0], user_id: m.user_id });
   }
@@ -118,7 +125,7 @@ export async function listMatches(requestId) {
        JOIN donor_profiles d ON d.donor_id = m.donor_id
        JOIN users u ON u.user_id = d.user_id
        LEFT JOIN request_responses rr ON rr.request_id = m.request_id AND rr.donor_id = m.donor_id
-      WHERE m.request_id = $1
+      WHERE m.request_id = $1 AND (m.ai_rank IS NOT NULL OR rr.status IS NOT NULL)
       ORDER BY m.ai_rank NULLS LAST, m.distance_km NULLS LAST`,
     [requestId]
   );

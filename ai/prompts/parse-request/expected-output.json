@@ -1,0 +1,17 @@
+{
+  "example_input": "আজ রাতে খুলনা মেডিকেল কলেজে জরুরি ২ ব্যাগ B+ রক্ত লাগবে। রোগী: আব্দুল মালেক, ফোন 01712345678",
+  "model_output": {
+    "patient_name": "আব্দুল মালেক",
+    "blood_group": "B+",
+    "units": 2,
+    "hospital_id": 1,
+    "hospital": "খুলনা মেডিকেল কলেজ",
+    "urgency": "urgent",
+    "needed_by": "2026-12-31T21:00:00+06:00",
+    "contact_phone": "01712345678",
+    "notes": null
+  },
+  "added_by_backend_validation": {
+    "missing": []
+  }
+}

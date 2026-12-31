@@ -1,19 +1,30 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, Building2, Send, Sparkles } from "lucide-react";
+import { ArrowLeft, Building2, Save, Send } from "lucide-react";
 import AppShell from "../../components/layout/AppShell.jsx";
 import Card, { CardHeader } from "../../components/common/Card.jsx";
 import Button from "../../components/common/Button.jsx";
 import Modal from "../../components/common/Modal.jsx";
 import Loader from "../../components/common/Loader.jsx";
 import { Input, Select } from "../../components/common/Input.jsx";
+import AiRequestAssistant from "../../components/requests/AiRequestAssistant.jsx";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { useToast } from "../../context/ToastContext.jsx";
 import * as requestService from "../../services/requestService.js";
 import * as hospitalService from "../../services/hospitalService.js";
 import { BANGLADESH_DISTRICTS, BLOOD_GROUPS } from "../../utils/blood.js";
-import { fromDateTimeLocalBD, toDateTimeLocalBD } from "../../utils/formatters.js";
+import { formatDateTimeBD, fromDateTimeLocalBD, toDateTimeLocalBD } from "../../utils/formatters.js";
 import { validateHospitalForm, validateRequestForm } from "../../utils/validators.js";
+
+const draftKey = (userId) => `lifelink_request_draft_${userId}`;
+
+function loadDraft(userId) {
+  try {
+    return JSON.parse(localStorage.getItem(draftKey(userId))) || {};
+  } catch {
+    return {};
+  }
+}
 
 const EMPTY = {
   hospital_id: "",
@@ -33,7 +44,12 @@ export default function RequestFormPage() {
   const { user } = useAuth();
   const { showToast } = useToast();
 
-  const [form, setForm] = useState({ ...EMPTY, contact_phone: user?.phone || "" });
+  const [form, setForm] = useState(() => ({
+    ...EMPTY,
+    contact_phone: user?.phone || "",
+    ...(isEdit ? {} : loadDraft(user?.user_id)),
+  }));
+  const [ai, setAi] = useState({ text: "", filled: {}, warnings: {} }); // what the AI assistant filled in
   const [errors, setErrors] = useState({});
   const [hospitals, setHospitals] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -80,7 +96,58 @@ export default function RequestFormPage() {
   const setField = (name, value) => {
     setForm((p) => ({ ...p, [name]: value }));
     setErrors((p) => ({ ...p, [name]: undefined }));
+    setAi((p) => ({ ...p, filled: { ...p.filled, [name]: false }, warnings: { ...p.warnings, [name]: undefined } }));
   };
+
+  // Puts the AI result into the form. The requester still reviews and submits it.
+  const applyParsed = (parsed, text) => {
+    const base = { ...EMPTY, contact_phone: user?.phone || "" };
+    const next = { ...form };
+    Object.keys(ai.filled).forEach((k) => ai.filled[k] && (next[k] = base[k])); // forget an earlier AI result
+    const fields = [
+      ["patient_name", "Patient name", parsed.patient_name],
+      ["blood_group", "Blood group", parsed.blood_group],
+      ["units_needed", "Units", parsed.units],
+      ["hospital_id", "Hospital", parsed.hospital_id && String(parsed.hospital_id), parsed.hospital],
+      ["urgency", "Urgency", parsed.urgency],
+      ["needed_by", "Needed by", toDateTimeLocalBD(parsed.needed_by), formatDateTimeBD(parsed.needed_by)],
+      ["contact_phone", "Contact phone", parsed.contact_phone],
+      ["notes", "Notes", parsed.notes],
+    ];
+    const filled = [];
+    const missing = [];
+    const flags = {};
+    const warnings = {};
+    for (const [name, label, value, shown] of fields) {
+      if (value) {
+        next[name] = value;
+        flags[name] = true;
+        filled.push({ label, value: String(shown ?? value) });
+      } else if (name === "units_needed" || name === "urgency") {
+        warnings[name] = "Not in your text – please check";
+      } else if (!next[name] && name !== "notes") {
+        warnings[name] = name === "hospital_id" && parsed.hospital
+          ? `“${parsed.hospital}” is not in the list – select a hospital or add it`
+          : "Not found in your text – please add it";
+        missing.push(label);
+      }
+    }
+    setForm(next);
+    setErrors({});
+    setAi({ text, filled: flags, warnings });
+    return { filled, missing };
+  };
+
+  const handleSaveDraft = () => {
+    try {
+      localStorage.setItem(draftKey(user?.user_id), JSON.stringify(form));
+      showToast("Draft saved on this device.", "info");
+    } catch {
+      showToast("Could not save the draft in this browser.", "warning");
+    }
+  };
+
+  const aiProps = (name) => ({ aiFilled: Boolean(ai.filled[name]), warning: ai.warnings[name] });
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -106,9 +173,14 @@ export default function RequestFormPage() {
         showToast("Request updated.", "success");
         navigate(`/requester/requests/${id}`);
       } else {
-        const res = await requestService.createRequest({ ...payload, blood_group: form.blood_group });
+        const res = await requestService.createRequest({
+          ...payload,
+          blood_group: form.blood_group,
+          ...(ai.text ? { ai_parsed: true, raw_text: ai.text } : {}),
+        });
+        localStorage.removeItem(draftKey(user?.user_id));
         showToast(
-          `Request posted. ${res.matched_donors} compatible donor${res.matched_donors === 1 ? "" : "s"} notified.`,
+          `Request posted. ${res.matched_donors} compatible donor${res.matched_donors === 1 ? "" : "s"} notified${res.match_method === "ai" ? " and ranked by AI" : ""}.`,
           "success",
           6000
         );
@@ -168,7 +240,19 @@ export default function RequestFormPage() {
         <Loader />
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-          <Card className="lg:col-span-2">
+          <div className="space-y-4">
+            {!isEdit && <AiRequestAssistant onParsed={applyParsed} />}
+            <Card>
+              <p className="text-sm font-bold text-ink">What happens next?</p>
+              <ol className="mt-2 space-y-2 text-xs text-slate-600 list-decimal pl-4">
+                <li>Eligible donors with compatible blood near the hospital are matched and notified.</li>
+                <li>Donors press “I'm Going” – you see their name and phone on the request page.</li>
+                <li>The request closes automatically when enough units are committed.</li>
+              </ol>
+            </Card>
+          </div>
+
+          <Card className={`lg:col-span-2 ${isEdit ? "order-first" : "lg:order-first"}`}>
             <CardHeader title="Request details" subtitle="Fields marked * are required" />
             <form onSubmit={handleSubmit} noValidate className="mt-5 space-y-4">
               <div>
@@ -179,6 +263,7 @@ export default function RequestFormPage() {
                   value={form.hospital_id}
                   onChange={(e) => setField("hospital_id", e.target.value)}
                   error={errors.hospital_id}
+                  {...aiProps("hospital_id")}
                 >
                   <option value="">Select hospital</option>
                   {hospitals.map((h) => (
@@ -204,6 +289,7 @@ export default function RequestFormPage() {
                   value={form.patient_name}
                   onChange={(e) => setField("patient_name", e.target.value)}
                   error={errors.patient_name}
+                  {...aiProps("patient_name")}
                   placeholder="e.g. Karim Hossain"
                 />
                 <Select
@@ -214,6 +300,7 @@ export default function RequestFormPage() {
                   value={form.blood_group}
                   onChange={(e) => setField("blood_group", e.target.value)}
                   error={errors.blood_group}
+                  {...aiProps("blood_group")}
                   helperText={isEdit ? "Blood group cannot be changed after posting" : undefined}
                 >
                   <option value="">Select</option>
@@ -236,6 +323,7 @@ export default function RequestFormPage() {
                   value={form.units_needed}
                   onChange={(e) => setField("units_needed", e.target.value)}
                   error={errors.units_needed}
+                  {...aiProps("units_needed")}
                 />
                 <Select
                   label="Urgency"
@@ -244,6 +332,7 @@ export default function RequestFormPage() {
                   value={form.urgency}
                   onChange={(e) => setField("urgency", e.target.value)}
                   error={errors.urgency}
+                  {...aiProps("urgency")}
                 >
                   <option value="normal">Normal</option>
                   <option value="urgent">Urgent</option>
@@ -258,6 +347,7 @@ export default function RequestFormPage() {
                   value={form.needed_by}
                   onChange={(e) => setField("needed_by", e.target.value)}
                   error={errors.needed_by}
+                  {...aiProps("needed_by")}
                 />
               </div>
 
@@ -268,6 +358,7 @@ export default function RequestFormPage() {
                 value={form.contact_phone}
                 onChange={(e) => setField("contact_phone", e.target.value)}
                 error={errors.contact_phone}
+                  {...aiProps("contact_phone")}
                 helperText="Shared only with donors who press “I'm Going”"
                 placeholder="01XXXXXXXXX"
               />
@@ -294,39 +385,17 @@ export default function RequestFormPage() {
                 <Button variant="secondary" onClick={() => navigate(-1)} disabled={saving}>
                   Cancel
                 </Button>
+                {!isEdit && (
+                  <Button variant="secondary" onClick={handleSaveDraft} disabled={saving} leftIcon={<Save size={15} />}>
+                    Save draft
+                  </Button>
+                )}
                 <Button type="submit" loading={saving} leftIcon={<Send size={15} />}>
-                  {isEdit ? "Save changes" : "Submit request"}
+                  {isEdit ? "Save changes" : saving ? "Finding donors..." : "Submit request"}
                 </Button>
               </div>
             </form>
           </Card>
-
-          <div className="space-y-4">
-            <Card className="border-violet-200 bg-violet-50/60">
-              <div className="flex items-center gap-2 text-ai">
-                <Sparkles size={18} />
-                <p className="text-sm font-bold">AI Assistant</p>
-              </div>
-              <p className="mt-2 text-xs text-violet-900">
-                Soon you will be able to paste a message like “Need 2 bags O+ at Khulna Medical tomorrow 10am, call 017…” and
-                Gemini AI will fill this form for you. This feature is scheduled for Week 08.
-              </p>
-              <textarea
-                disabled
-                rows={3}
-                placeholder="AI form filling – coming in Week 08"
-                className="mt-3 w-full rounded-lg border border-violet-200 bg-white/70 px-3 py-2 text-xs text-slate-400 cursor-not-allowed"
-              />
-            </Card>
-            <Card>
-              <p className="text-sm font-bold text-ink">What happens next?</p>
-              <ol className="mt-2 space-y-2 text-xs text-slate-600 list-decimal pl-4">
-                <li>Eligible donors with compatible blood near the hospital are matched and notified.</li>
-                <li>Donors press “I'm Going” – you see their name and phone on the request page.</li>
-                <li>The request closes automatically when enough units are committed.</li>
-              </ol>
-            </Card>
-          </div>
         </div>
       )}
 

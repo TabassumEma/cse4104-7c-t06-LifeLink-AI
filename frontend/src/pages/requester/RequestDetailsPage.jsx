@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, Building2, Clock, MapPin, Pencil, Phone, RefreshCw, Users, XCircle } from "lucide-react";
+import { ArrowLeft, Building2, Clock, MapPin, Pencil, Phone, RefreshCw, XCircle } from "lucide-react";
 import AppShell from "../../components/layout/AppShell.jsx";
 import Card, { CardHeader } from "../../components/common/Card.jsx";
 import Button from "../../components/common/Button.jsx";
 import ConfirmDialog from "../../components/common/ConfirmDialog.jsx";
 import EmptyState from "../../components/common/EmptyState.jsx";
 import Loader from "../../components/common/Loader.jsx";
-import { AiBadge, BloodGroupBadge, StatusBadge, UrgencyBadge } from "../../components/common/Badge.jsx";
+import { BloodGroupBadge, StatusBadge, UrgencyBadge } from "../../components/common/Badge.jsx";
+import RankedDonorList from "../../components/requests/RankedDonorList.jsx";
 import RequestProgress from "../../components/requests/RequestProgress.jsx";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { useToast } from "../../context/ToastContext.jsx";
@@ -170,44 +171,7 @@ export default function RequestDetailsPage() {
             )}
           </Card>
 
-          <Card>
-            <CardHeader
-              title="Matched donors"
-              subtitle="Ranked by blood compatibility, distance, and response history"
-              action={<AiBadge label="Smart match" />}
-            />
-            {matches.length === 0 ? (
-              <EmptyState
-                icon={Users}
-                title="No donors matched yet"
-                message="No eligible compatible donors were found nearby. Try “Find more donors” later."
-              />
-            ) : (
-              <ul className="mt-4 divide-y divide-slate-100">
-                {matches.map((m) => (
-                  <li key={m.match_id} className="py-3 flex items-start gap-3">
-                    <span className="w-8 h-8 shrink-0 rounded-full bg-slate-100 text-slate-700 text-xs font-bold flex items-center justify-center">
-                      #{m.rank ?? "–"}
-                    </span>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <p className="text-sm font-semibold text-ink">{maskName(m.full_name)}</p>
-                        <BloodGroupBadge group={m.blood_group} size="sm" />
-                        {m.response_status && <StatusBadge status={m.response_status} />}
-                      </div>
-                      <p className="text-xs text-slate-500 mt-0.5">
-                        {[m.area, m.district].filter(Boolean).join(", ")}
-                        {m.distance_km != null && ` · ${Number(m.distance_km).toFixed(1)} km`}
-                        {` · ${m.total_donations ?? 0} donations`}
-                      </p>
-                      {m.reason && <p className="text-xs text-violet-800 mt-1">{m.reason}</p>}
-                    </div>
-                    {m.score != null && <span className="text-sm font-bold text-ai shrink-0">{Math.round(m.score)}</span>}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Card>
+          <RankedDonorList matches={matches} bloodGroup={request.blood_group} isActive={isActive} />
         </div>
 
         <Card>

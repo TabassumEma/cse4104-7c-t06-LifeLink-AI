@@ -20,6 +20,11 @@ export async function removeRequest(id, reason) {
   return res;
 }
 
+export async function getAiLogs() {
+  const res = await api.get("/admin/ai-logs");
+  return res.data;
+}
+
 export async function getActionLog() {
   const res = await api.get("/admin/actions");
   return res.data;

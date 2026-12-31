@@ -18,6 +18,13 @@ async function loadRequest(id) {
   return request;
 }
 
+// "ai" when Gemini ranked the list, "fallback" when the rules did, null when nobody is ranked
+function matchMethod(matches) {
+  const ranked = matches.filter((m) => m.rank !== null);
+  if (!ranked.length) return null;
+  return ranked.some((m) => m.match_method === "ai") ? "ai" : "fallback";
+}
+
 const isOwnerOrAdmin = (user, request) => user.role === "admin" || request.requester_id === user.user_id;
 
 // Contact phone is private: visible to the owner, admins, and donors who accepted
@@ -40,9 +47,9 @@ export async function create(req, res) {
   const requestId = await withTransaction((client) => Requests.create(client, { ...data, requester_id: req.user.user_id }));
   const request = await Requests.findById(requestId);
 
-  // Find and notify compatible donors right away (rule-based; AI ranking in Week 08)
-  const matches = await matchDonors(request);
-  sendSuccess(res, { request: present(request, req.user), matched_donors: matches.length }, "Blood request created", 201);
+  // Find and notify compatible donors right away (ranked by Gemini, or by rules if AI fails)
+  const matches = await matchDonors(request, req.user.user_id);
+  sendSuccess(res, { request: present(request, req.user), matched_donors: matches.length, match_method: matchMethod(matches) }, "Blood request created", 201);
 }
 
 // Feed: donors and others see active requests; ?status works for admins
@@ -133,7 +140,7 @@ export async function rematch(req, res) {
   const request = await loadRequest(matchedData(req).id);
   if (!isOwnerOrAdmin(req.user, request)) throw ApiError.forbidden("Only the requester or an admin can run matching");
   if (!ACTIVE.includes(request.status)) throw ApiError.conflict(`Matching is only for open requests (this one is ${request.status})`);
-  const matches = await matchDonors(request);
+  const matches = await matchDonors(request, req.user.user_id);
   sendSuccess(res, matches, `${matches.length} donor(s) matched`);
 }
 
