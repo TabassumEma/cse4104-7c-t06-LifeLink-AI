@@ -12,6 +12,7 @@
     "db:seed": "node scripts/seed.js",
     "test:api": "newman run ../postman/CSE4104-7C-T06_APICollection.json --reporters cli,htmlextra --reporter-htmlextra-export ../postman/test-report.html --reporter-htmlextra-title \"LifeLink AI API Test Report\"",
     "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
+    "ai:test": "node scripts/testPrompts.js",
     "postman:build": "node ../postman/buildCollection.mjs"
   },
   "dependencies": {
