@@ -49,7 +49,7 @@ src/
 | `/profile`, `/notifications` | any logged-in user | Profile & settings, notifications |
 | `/donor/dashboard`, `/donor/requests`, `/donor/requests/:id`, `/donor/donations` | donor | Donor area |
 | `/requester/dashboard`, `/requester/requests`, `/requester/requests/new`, `/requester/requests/:id`, `/requester/requests/:id/edit` | requester, admin | Requester area |
-| `/admin/dashboard`, `/admin/users`, `/admin/requests`, `/admin/hospitals`, `/admin/audit-log`, `/admin/ai-logs` | admin | Admin panel (AI logs: Week 08) |
+| `/admin/dashboard`, `/admin/users`, `/admin/requests`, `/admin/hospitals`, `/admin/audit-log`, `/admin/ai-logs` | admin | Admin panel |
 
 Unknown paths redirect to `/`. A user who opens a page for another role is sent to their own dashboard.
 

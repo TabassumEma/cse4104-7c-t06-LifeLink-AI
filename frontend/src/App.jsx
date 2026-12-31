@@ -26,7 +26,7 @@ const AdminUsersPage = lazy(() => import("./pages/admin/AdminUsersPage.jsx"));
 const AdminRequestsPage = lazy(() => import("./pages/admin/AdminRequestsPage.jsx"));
 const AdminHospitalsPage = lazy(() => import("./pages/admin/AdminHospitalsPage.jsx"));
 const AdminAuditLogPage = lazy(() => import("./pages/admin/AdminAuditLogPage.jsx"));
-const RoleRoutePlaceholder = lazy(() => import("./pages/RoleRoutePlaceholder.jsx"));
+const AdminAiLogsPage = lazy(() => import("./pages/admin/AdminAiLogsPage.jsx"));
 
 export default function App() {
   return (
@@ -76,15 +76,7 @@ export default function App() {
                 <Route path="/admin/requests" element={<AdminRequestsPage />} />
                 <Route path="/admin/hospitals" element={<AdminHospitalsPage />} />
                 <Route path="/admin/audit-log" element={<AdminAuditLogPage />} />
-                <Route
-                  path="/admin/ai-logs"
-                  element={
-                    <RoleRoutePlaceholder
-                      title="AI Logs"
-                      description="Gemini API call logs (latency, fallback rate, token usage) will be shown here once AI integration is added in Week 08."
-                    />
-                  }
-                />
+                <Route path="/admin/ai-logs" element={<AdminAiLogsPage />} />
               </Route>
 
               <Route path="*" element={<Navigate to="/" replace />} />
