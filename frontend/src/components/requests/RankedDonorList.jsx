@@ -31,7 +31,7 @@ function DonorRow({ donor, bloodGroup }) {
             {[
               [donor.area, donor.district].filter(Boolean).join(", "),
               donor.distance_km != null && `${Number(donor.distance_km).toFixed(1)} km`,
-              `${donor.total_donations ?? 0} donations`,
+              `${donor.total_donations ?? 0} donation${donor.total_donations === 1 ? "" : "s"}`,
             ]
               .filter(Boolean)
               .join(" · ")}

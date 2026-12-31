@@ -11,8 +11,8 @@ INSERT INTO blood_requests (
   status
 )
 SELECT
-  (SELECT id FROM users WHERE role = 'requester' LIMIT 1),
-  (SELECT id FROM hospitals LIMIT 1),
+  (SELECT user_id FROM users WHERE role = 'requester' LIMIT 1),
+  (SELECT hospital_id FROM hospitals LIMIT 1),
   'Demo Patient 1',
   'O+',
   2,

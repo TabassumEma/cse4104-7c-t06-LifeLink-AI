@@ -41,7 +41,7 @@ export async function getMatches(id) {
 }
 
 export async function rematch(id) {
-  const res = await api.post(`/requests/${id}/match`, null, AI_MATCH_TIMEOUT);
+  const res = await api.post(`/requests/${id}/match`, undefined, AI_MATCH_TIMEOUT);
   return res;
 }
 

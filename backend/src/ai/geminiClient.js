@@ -36,6 +36,8 @@ export async function generateJson({ system, user, schema, temperature = 0 }) {
         responseJsonSchema: schema,
         temperature,
         abortSignal: signal,
+        // "Model is overloaded" errors usually pass quickly: retry after 0.5 s and 1 s. 429 is not retried, to save quota.
+        httpOptions: { retryOptions: { attempts: 3, initialDelay: 0.5, jitter: 0, httpStatusCodes: [500, 502, 503, 504] } },
       },
     });
   } catch (err) {

@@ -22,6 +22,7 @@ npm run test:api         # runs the Postman collection with Newman (server must 
 
 | Folder | Purpose |
 |---|---|
+| `src/ai/` | Gemini client, prompt loader, output validation, parsing and ranking (prompts are in `../ai/prompts`) |
 | `src/config/` | environment checks, PostgreSQL pool + transaction helper |
 | `src/routes/` | route definitions, mounted under `/api/v1` |
 | `src/validators/` | express-validator rules for every input |
@@ -43,7 +44,7 @@ npm run test:api         # runs the Postman collection with Newman (server must 
 Status codes: 200/201 success · 400 bad input / invalid JSON · 401 not logged in / bad token ·
 403 wrong role · 404 not found · 409 duplicate / conflict · 422 validation · 429 rate limit · 500/503 server / database.
 
-## Endpoints (40)
+## Endpoints (42)
 
 🔒 = needs `Authorization: Bearer <token>` · role shown when restricted
 
@@ -74,14 +75,16 @@ Status codes: 200/201 success · 400 bad input / invalid JSON · 401 not logged 
 | POST | `/hospitals` | 🔒 requester, admin | add hospital (pending until admin approves) |
 | PATCH | `/hospitals/:id/approve` | 🔒 admin | approve hospital |
 | **Blood requests** | | | |
-| POST | `/requests` | 🔒 requester, admin | create request + rule-based donor matching + notifications |
+| POST | `/requests` | 🔒 requester, admin | create request + donor matching (Gemini ranking, rules as fallback) + notifications |
 | GET | `/requests` | 🔒 | active requests feed (`blood_group`, `urgency`, `district`, `status`) |
 | GET | `/requests/mine` | 🔒 requester, admin | my requests |
 | GET | `/requests/:id` | 🔒 | request details (contact phone only for owner / accepted donor) |
 | PUT | `/requests/:id` | 🔒 owner | edit an open request |
 | PATCH | `/requests/:id/cancel` | 🔒 owner | cancel and notify accepted donors |
 | GET | `/requests/:id/matches` | 🔒 owner, admin | ranked matched donors with reasons |
-| POST | `/requests/:id/match` | 🔒 owner, admin | re-run matching |
+| POST | `/requests/:id/match` | 🔒 owner, admin | re-run matching (AI rate limit) |
+| **AI** | | | |
+| POST | `/ai/parse-request` | 🔒 requester, admin | free text → form fields (10 calls per user per minute) |
 | POST | `/requests/:id/respond` | 🔒 donor | "I'm Going" (locked transaction, auto-fulfil) |
 | PATCH | `/requests/:id/respond/cancel` | 🔒 donor | cancel my response (request reopens) |
 | GET | `/requests/:id/responses` | 🔒 owner, admin | donor responses (phone shown after acceptance) |
@@ -95,11 +98,21 @@ Status codes: 200/201 success · 400 bad input / invalid JSON · 401 not logged 
 | PATCH | `/admin/users/:id/status` | 🔒 admin | verify / block / unblock (logged in admin_actions) |
 | PATCH | `/admin/requests/:id/remove` | 🔒 admin | remove fake request (logged) |
 | GET | `/admin/actions` | 🔒 admin | admin action log |
+| GET | `/admin/ai-logs` | 🔒 admin | Gemini calls: totals and latest 50 |
 | **Public** | | | |
 | GET | `/public/stats` | public | landing page numbers |
 
 ## Testing
 
-`postman/CSE4104-7C-T06_APICollection.json` – 54 requests / 163 assertions covering success
+`postman/CSE4104-7C-T06_APICollection.json` – 55 requests / 168 assertions covering success
 responses, validation errors, authentication failures and role checks. Import it into Postman and
 use **Run collection**, or run `npm run test:api` (Newman) which also writes `postman/test-report.html`.
+
+AI tests:
+
+```bash
+npm test                   # unit tests: validation, every AI failure type, privacy (no real AI calls)
+npm run start:ai-off       # second API on port 5001 without a Gemini key
+npm run test:ai            # Postman AI tests (needs both servers)
+npm run ai:test -- rank    # compare prompt versions with real Gemini calls (see ../ai/README.md)
+```

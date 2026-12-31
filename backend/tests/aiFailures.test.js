@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, test } from "@jest/globals";
 
 process.env.GEMINI_API_KEY = "test-key";
-process.env.AI_TIMEOUT_MS = "300";
+process.env.AI_TIMEOUT_MS = "2500";
 process.env.DATABASE_URL ||= "postgresql://test:test@localhost:5432/test";
 process.env.JWT_SECRET ||= "x".repeat(40);
 
@@ -39,6 +39,17 @@ describe("AI failures are recognised", () => {
     expect(await failure(parseRequestText("2 bag O+ lagbe"))).toBe(type);
   });
 
+  test("an overloaded model (503) is retried, a rate limit (429) is not", async () => {
+    let calls = 0;
+    globalThis.fetch = async () => (++calls === 1 ? reply({ error: { code: 503 } }, 503) : gemini('{"blood_group":"O+","units":2}')());
+    expect((await parseRequestText("2 bag O+ lagbe")).blood_group).toBe("O+");
+    expect(calls).toBe(2);
+    calls = 0;
+    globalThis.fetch = async () => { calls++; return reply({ error: { code: 429 } }, 429); };
+    expect(await failure(parseRequestText("2 bag O+ lagbe"))).toBe("RATE_LIMIT");
+    expect(calls).toBe(1);
+  });
+
   test("a slow answer is cancelled at the time limit", async () => {
     let cancelled = false;
     globalThis.fetch = (_url, { signal }) => new Promise((_, reject) => {
@@ -47,7 +58,7 @@ describe("AI failures are recognised", () => {
     const started = Date.now();
     expect(await failure(parseRequestText("2 bag O+ lagbe"))).toBe("TIMEOUT");
     expect(cancelled).toBe(true);
-    expect(Date.now() - started).toBeLessThan(2000);
+    expect(Date.now() - started).toBeLessThan(4000);
   });
 
   test("withTimeout stops waiting for a promise that never ends", async () => {
