@@ -22,6 +22,7 @@ adminRouter.get("/users", v.listUserRules, validate, admin.listUsers);
 adminRouter.patch("/users/:id/status", v.userActionRules, validate, admin.userAction);
 adminRouter.patch("/requests/:id/remove", v.removeRequestRules, validate, admin.removeRequest);
 adminRouter.get("/actions", admin.actionLog);
+adminRouter.get("/ai-logs", admin.aiLogs);
 
 // /public – no login needed
 export const publicRouter = Router();

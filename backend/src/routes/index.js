@@ -4,6 +4,7 @@ import authRoutes from "./authRoutes.js";
 import { userRouter, donorRouter } from "./userRoutes.js";
 import hospitalRoutes from "./hospitalRoutes.js";
 import requestRoutes from "./requestRoutes.js";
+import aiRoutes from "./aiRoutes.js";
 import { notificationRouter, adminRouter, publicRouter } from "./miscRoutes.js";
 
 const router = Router();
@@ -23,6 +24,7 @@ router.use("/users", userRouter);
 router.use("/donors", donorRouter);
 router.use("/hospitals", hospitalRoutes);
 router.use("/requests", requestRoutes);
+router.use("/ai", aiRoutes);
 router.use("/notifications", notificationRouter);
 router.use("/admin", adminRouter);
 router.use("/public", publicRouter);

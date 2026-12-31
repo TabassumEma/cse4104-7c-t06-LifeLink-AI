@@ -1,6 +1,7 @@
 import { matchedData } from "express-validator";
 import { withTransaction } from "../config/db.js";
 import * as Admin from "../models/adminModel.js";
+import * as AiLogs from "../models/aiLogModel.js";
 import * as Users from "../models/userModel.js";
 import * as Requests from "../models/requestModel.js";
 import * as Notifications from "../models/notificationModel.js";
@@ -59,6 +60,12 @@ export async function removeRequest(req, res) {
 
 export async function actionLog(req, res) {
   sendSuccess(res, await Admin.listActions());
+}
+
+// Gemini calls: totals and the latest 50
+export async function aiLogs(req, res) {
+  const [summary, items] = await Promise.all([AiLogs.summary(), AiLogs.list()]);
+  sendSuccess(res, { summary, items });
 }
 
 // Public landing-page numbers (no login needed)

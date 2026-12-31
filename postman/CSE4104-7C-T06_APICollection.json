@@ -1596,7 +1596,7 @@
           }
         },
         {
-          "name": "Get matched donors (rule-based ranking)",
+          "name": "Get matched donors (Gemini ranking, rules as fallback)",
           "event": [
             {
               "listen": "test",
@@ -1608,7 +1608,9 @@
                   "pm.test(\"success flag is true\", () => pm.expect(json.success).to.eql(true));",
                   "pm.test(\"ranked donors\", () => pm.expect(json.data.length > 0).to.be.ok);",
                   "pm.test(\"rank and reason given\", () => pm.expect(json.data[0].rank === 1 && json.data[0].reason).to.be.ok);",
-                  "pm.test(\"only compatible blood groups\", () => pm.expect(json.data.every(d => [\"A+\",\"A-\",\"O+\",\"O-\"].includes(d.blood_group))).to.be.ok);"
+                  "pm.test(\"only compatible blood groups\", () => pm.expect(json.data.every(d => [\"A+\",\"A-\",\"O+\",\"O-\"].includes(d.blood_group))).to.be.ok);",
+                  "pm.test(\"match method saved\", () => pm.expect(json.data.every(d => [\"ai\", \"fallback\"].includes(d.match_method))).to.be.ok);",
+                  "pm.test(\"ranks are 1, 2, 3 ...\", () => pm.expect(json.data.every((d, i) => d.rank === i + 1)).to.be.ok);"
                 ]
               }
             }
@@ -1625,6 +1627,48 @@
                 "requests",
                 "{{request_id}}",
                 "matches"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{requester_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Run matching again",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success flag is true\", () => pm.expect(json.success).to.eql(true));",
+                  "pm.test(\"new ranking without duplicates\", () => pm.expect(json.data.length > 0 && json.data.every((d, i) => d.rank === i + 1)).to.be.ok);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/requests/{{request_id}}/match",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "requests",
+                "{{request_id}}",
+                "match"
               ]
             },
             "auth": {

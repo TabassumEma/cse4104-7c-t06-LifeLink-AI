@@ -24,17 +24,25 @@ function getClient() {
 // Sends one prompt and returns the parsed JSON answer. Throws on any problem:
 // the services decide what the fallback is, so nothing here can stop the app.
 export async function generateJson({ system, user, schema, temperature = 0 }) {
-  const response = await getClient().models.generateContent({
-    model: aiConfig.model,
-    contents: user,
-    config: {
-      systemInstruction: system,
-      responseMimeType: "application/json",
-      responseJsonSchema: schema,
-      temperature,
-      abortSignal: AbortSignal.timeout(aiConfig.timeoutMs), // really cancels the HTTP call
-    },
-  });
+  const signal = AbortSignal.timeout(aiConfig.timeoutMs); // really cancels the HTTP call
+  let response;
+  try {
+    response = await getClient().models.generateContent({
+      model: aiConfig.model,
+      contents: user,
+      config: {
+        systemInstruction: system,
+        responseMimeType: "application/json",
+        responseJsonSchema: schema,
+        temperature,
+        abortSignal: signal,
+      },
+    });
+  } catch (err) {
+    // The SDK may wrap the abort in another error, so ask the signal whether it was a timeout
+    if (signal.aborted) throw new AIError("ETIMEDOUT", `Gemini did not answer within ${aiConfig.timeoutMs} ms`);
+    throw err;
+  }
 
   const finish = response.candidates?.[0]?.finishReason;
   const text = cleanJsonText(response.text);
