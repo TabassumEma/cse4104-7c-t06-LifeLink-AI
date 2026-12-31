@@ -81,8 +81,8 @@ export default function RequesterDashboardPage() {
       <div className="rounded-xl border border-violet-200 bg-violet-50 p-4 mb-6 flex items-start gap-3">
         <Sparkles size={18} className="text-ai shrink-0 mt-0.5" />
         <p className="text-sm text-violet-900">
-          <span className="font-semibold">Smart donor matching is on.</span> Each new request is matched with eligible donors by
-          blood compatibility, distance and availability. Gemini AI ranking and free-text form filling arrive in Week 08.
+          <span className="font-semibold">AI donor matching is on.</span> Write your need in your own words and AI fills the form.
+          Eligible donors are then ranked by Gemini AI with a reason for each one.
         </p>
       </div>
 

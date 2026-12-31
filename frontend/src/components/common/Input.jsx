@@ -107,6 +107,8 @@ export function Select({
   id,
   name,
   error,
+  warning,
+  aiFilled = false,
   helperText,
   required = false,
   children,
@@ -118,8 +120,14 @@ export function Select({
   return (
     <div className="w-full">
       {label && (
-        <label htmlFor={selectId} className="block text-xs font-semibold text-ink mb-1.5">
-          {label} {required && <span className="text-brand">*</span>}
+        <label htmlFor={selectId} className="text-xs font-semibold text-ink mb-1.5 flex items-center gap-1.5">
+          <span>{label}</span>
+          {required && <span className="text-brand">*</span>}
+          {aiFilled && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-violet-100 text-ai px-2 py-0.5 text-[10px] font-semibold">
+              <Sparkles size={10} /> AI
+            </span>
+          )}
         </label>
       )}
       <select
@@ -127,11 +135,15 @@ export function Select({
         name={name}
         aria-invalid={Boolean(error)}
         className={[
-          "w-full min-h-[42px] rounded-lg border px-3 py-2 text-sm text-ink bg-white",
+          "w-full min-h-[42px] rounded-lg border px-3 py-2 text-sm text-ink",
           "transition-colors focus:outline-none focus:ring-2",
           error
-            ? "border-brand focus:border-brand focus:ring-brand/20"
-            : "border-slate-300 focus:border-brand focus:ring-brand/20",
+            ? "border-brand bg-white focus:border-brand focus:ring-brand/20"
+            : warning
+              ? "border-amber-400 bg-amber-50/50 focus:border-warning focus:ring-amber-200"
+              : aiFilled
+                ? "border-violet-300 bg-violet-50/30 focus:border-ai focus:ring-violet-200"
+                : "border-slate-300 bg-white focus:border-brand focus:ring-brand/20",
           className,
         ]
           .filter(Boolean)
@@ -142,6 +154,8 @@ export function Select({
       </select>
       {error ? (
         <p className="mt-1 text-xs font-medium text-brand">{error}</p>
+      ) : warning ? (
+        <p className="mt-1 text-xs font-medium text-warning">{warning}</p>
       ) : helperText ? (
         <p className="mt-1 text-xs text-slate-500">{helperText}</p>
       ) : null}
